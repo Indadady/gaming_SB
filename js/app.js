@@ -1,0 +1,186 @@
+(() => {
+  const STORAGE_KEY = "gaming_SB_profile_v1";
+  const state = {
+    avatar: "",
+    name: "",
+    totalScore: 0,
+    runScore: 0,
+    musicOn: true,
+    trackIndex: 0
+  };
+
+  const screens = {
+    intro: document.getElementById("screen-intro"),
+    home: document.getElementById("screen-home"),
+    game: document.getElementById("screen-game")
+  };
+  const avatarGrid = document.getElementById("avatar-grid");
+  const nameInput = document.getElementById("player-name");
+  const btnEnter = document.getElementById("btn-enter");
+  const homeAvatar = document.getElementById("home-avatar");
+  const homeName = document.getElementById("home-name");
+  const totalScoreEl = document.getElementById("total-score");
+  const runAvatar = document.getElementById("run-avatar");
+  const runScoreEl = document.getElementById("run-score");
+  const gameRoot = document.getElementById("game-root");
+  const gameTitle = document.getElementById("game-title");
+  const gameEmoji = document.getElementById("game-emoji");
+  const toastEl = document.getElementById("toast");
+  const btnMusic = document.getElementById("btn-music");
+
+  let currentGame = null;
+  let toastTimer = null;
+
+  const save = () => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      avatar: state.avatar,
+      name: state.name,
+      totalScore: state.totalScore,
+      musicOn: state.musicOn,
+      trackIndex: state.trackIndex
+    }));
+  };
+
+  const load = () => {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const data = JSON.parse(raw);
+      Object.assign(state, data);
+    } catch (_) {}
+  };
+
+  const showScreen = (key) => {
+    Object.values(screens).forEach((el) => el.classList.remove("active"));
+    screens[key].classList.add("active");
+  };
+
+  const toast = (msg) => {
+    toastEl.hidden = false;
+    toastEl.textContent = msg;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { toastEl.hidden = true; }, 1800);
+  };
+
+  const refreshHome = () => {
+    homeAvatar.textContent = state.avatar || "🎮";
+    homeName.textContent = state.name || "Player";
+    totalScoreEl.textContent = String(state.totalScore);
+    runAvatar.textContent = state.avatar || "🎮";
+    btnMusic.textContent = state.musicOn ? "🔊" : "🔇";
+  };
+
+  const addScore = (n) => {
+    state.runScore += n;
+    state.totalScore += n;
+    runScoreEl.textContent = String(state.runScore);
+    totalScoreEl.textContent = String(state.totalScore);
+    save();
+  };
+
+  const ctx = { state, toast, addScore };
+
+  const tryPlayMusic = async () => {
+    if (!state.musicOn) return;
+    SB_BGM.setTrack(state.trackIndex || 0);
+    const track = await SB_BGM.start();
+    btnMusic.textContent = "🔊";
+    return track;
+  };
+
+  // Avatar picker
+  SB_DATA.avatars.forEach((emoji) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "avatar-opt";
+    btn.textContent = emoji;
+    btn.addEventListener("click", () => {
+      state.avatar = emoji;
+      avatarGrid.querySelectorAll(".avatar-opt").forEach((el) => el.classList.remove("selected"));
+      btn.classList.add("selected");
+      btnEnter.disabled = !(state.avatar && nameInput.value.trim());
+    });
+    avatarGrid.appendChild(btn);
+  });
+
+  nameInput.addEventListener("input", () => {
+    btnEnter.disabled = !(state.avatar && nameInput.value.trim());
+  });
+
+  btnEnter.addEventListener("click", async () => {
+    state.name = nameInput.value.trim().slice(0, 12) || "성빈";
+    save();
+    refreshHome();
+    showScreen("home");
+    const track = await tryPlayMusic();
+    if (track) toast(`🎵 ${track.title}`);
+  });
+
+  document.getElementById("btn-avatar-edit").addEventListener("click", () => {
+    nameInput.value = state.name;
+    avatarGrid.querySelectorAll(".avatar-opt").forEach((el) => {
+      el.classList.toggle("selected", el.textContent === state.avatar);
+    });
+    btnEnter.disabled = !(state.avatar && nameInput.value.trim());
+    showScreen("intro");
+  });
+
+  btnMusic.addEventListener("click", async () => {
+    state.musicOn = !state.musicOn;
+    save();
+    if (state.musicOn) {
+      const track = await tryPlayMusic();
+      toast(`🎵 ${track.title}`);
+    } else {
+      SB_BGM.stop();
+      btnMusic.textContent = "🔇";
+      toast("BGM OFF");
+    }
+  });
+
+  btnMusic.addEventListener("dblclick", async (e) => {
+    e.preventDefault();
+    const track = SB_BGM.next();
+    state.trackIndex = SB_BGM.getTrackIndex();
+    save();
+    if (state.musicOn) {
+      await tryPlayMusic();
+      toast(`⏭ ${track.title}`);
+    }
+  });
+
+  document.querySelectorAll(".game-card").forEach((card) => {
+    card.addEventListener("click", async () => {
+      const id = card.dataset.game;
+      const game = Games[id];
+      if (!game) return;
+      if (currentGame && currentGame.unmount) currentGame.unmount();
+      currentGame = game;
+      state.runScore = 0;
+      runScoreEl.textContent = "0";
+      gameTitle.textContent = game.title;
+      gameEmoji.textContent = game.emoji;
+      gameRoot.innerHTML = "";
+      showScreen("game");
+      game.mount(gameRoot, ctx);
+      await tryPlayMusic();
+    });
+  });
+
+  document.getElementById("btn-back-home").addEventListener("click", () => {
+    if (currentGame && currentGame.unmount) currentGame.unmount();
+    currentGame = null;
+    gameRoot.innerHTML = "";
+    refreshHome();
+    showScreen("home");
+  });
+
+  load();
+  SB_BGM.setTrack(state.trackIndex || 0);
+  if (state.avatar && state.name) {
+    refreshHome();
+    showScreen("home");
+  } else {
+    showScreen("intro");
+  }
+})();

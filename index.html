@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>gaming_SB · Father Sebastian & Son Sungbin</title>
+  <meta name="description" content="성빈이와 함께 만드는 게임 월드 — 그림·타자·블록·랜드마크·AI 배틀" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="bg-orbits" aria-hidden="true"></div>
+
+  <!-- Intro / Avatar -->
+  <section id="screen-intro" class="screen active">
+    <div class="intro-card">
+      <p class="eyebrow">Father Sebastian &amp; Son Sungbin</p>
+      <h1 class="brand-title">gaming<span>_SB</span></h1>
+      <p class="intro-sub">성빈이 게임 월드에 오신 걸 환영해요.<br />이모지 캐릭터를 골라 시작하세요!</p>
+      <div id="avatar-grid" class="avatar-grid"></div>
+      <input id="player-name" class="name-input" type="text" maxlength="12" placeholder="닉네임 (예: 성빈)" />
+      <button id="btn-enter" class="btn-primary" disabled>게임 월드 입장</button>
+    </div>
+  </section>
+
+  <!-- Home Hub -->
+  <section id="screen-home" class="screen">
+    <header class="topbar">
+      <div class="player-chip">
+        <span id="home-avatar" class="avatar-bubble">🎮</span>
+        <div>
+          <strong id="home-name">Player</strong>
+          <small>TOTAL <span id="total-score">0</span> PTS</small>
+        </div>
+      </div>
+      <div class="brand-mini">gaming<span>_SB</span></div>
+      <div class="top-actions">
+        <button id="btn-music" class="icon-btn" title="BGM">🔊</button>
+        <button id="btn-avatar-edit" class="icon-btn" title="캐릭터 변경">🎭</button>
+      </div>
+    </header>
+
+    <main class="home-main">
+      <div class="home-hero">
+        <h2>PICK YOUR GAME</h2>
+        <p>5개의 미션 중 하나를 골라 플레이하세요</p>
+      </div>
+      <div class="game-grid">
+        <button class="game-card" data-game="draw">
+          <span class="game-num">01</span>
+          <span class="game-emoji">🎨</span>
+          <h3>그림그리기</h3>
+          <p>원하는 건 뭐든 그려봐</p>
+        </button>
+        <button class="game-card" data-game="celebrity">
+          <span class="game-num">02</span>
+          <span class="game-emoji">⌨️</span>
+          <h3>유명인 타자</h3>
+          <p>힌트 보고 이름 타자 맞히기</p>
+        </button>
+        <button class="game-card" data-game="blocks">
+          <span class="game-num">03</span>
+          <span class="game-emoji">🧱</span>
+          <h3>블록 건축</h3>
+          <p>블록으로 나만의 건물 짓기</p>
+        </button>
+        <button class="game-card" data-game="landmark">
+          <span class="game-num">04</span>
+          <span class="game-emoji">🌍</span>
+          <h3>랜드마크 추리</h3>
+          <p>GeoGuesser 스타일 퀴즈</p>
+        </button>
+        <button class="game-card" data-game="aibattle">
+          <span class="game-num">05</span>
+          <span class="game-emoji">🤖</span>
+          <h3>AI 제시어 배틀</h3>
+          <p>랜덤 제시어로 포인트 쟁탈</p>
+        </button>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <span>Designed &amp; Coded by Father Sebastian &amp; Son Sungbin</span>
+      <span>BGM · 저작권 프리 EDM (Alan Walker style 생성음원)</span>
+    </footer>
+  </section>
+
+  <!-- Shared game shell -->
+  <section id="screen-game" class="screen">
+    <header class="game-topbar">
+      <button id="btn-back-home" class="icon-btn">←</button>
+      <div class="game-title-wrap">
+        <span id="game-emoji">🎮</span>
+        <h2 id="game-title">Game</h2>
+      </div>
+      <div class="game-score-chip">
+        <span id="run-avatar">🎮</span>
+        <span id="run-score">0</span>
+      </div>
+    </header>
+    <div id="game-root" class="game-root"></div>
+  </section>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/bgm.js"></script>
+  <script src="js/games/draw.js"></script>
+  <script src="js/games/celebrity.js"></script>
+  <script src="js/games/blocks.js"></script>
+  <script src="js/games/landmark.js"></script>
+  <script src="js/games/aibattle.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
