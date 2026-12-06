@@ -1,6 +1,6 @@
 # gaming_SB
 
-Father Sebastian & Son Sungbin의 게임 월드.
+Father & Son · Sebastian (Sungbin)의 게임 월드.
 
 기존 [World Biz Master](https://indadady.github.io/world_travel_SB/)의 부자 코딩 감성을 이어, 요즘 톤의 블루 게임 허브로 새로 만들었습니다.
 

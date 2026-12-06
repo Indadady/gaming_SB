@@ -108,7 +108,7 @@
   });
 
   btnEnter.addEventListener("click", async () => {
-    state.name = nameInput.value.trim().slice(0, 12) || "성빈";
+    state.name = nameInput.value.trim().slice(0, 12) || "Sebastian";
     save();
     refreshHome();
     showScreen("home");
