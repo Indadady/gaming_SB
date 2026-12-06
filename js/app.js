@@ -6,7 +6,14 @@
     totalScore: 0,
     runScore: 0,
     musicOn: true,
-    trackIndex: 0
+    trackIndex: 0,
+    bestScores: {
+      draw: 0,
+      celebrity: 0,
+      blocks: 0,
+      landmark: 0,
+      aibattle: 0
+    }
   };
 
   const screens = {
@@ -26,10 +33,20 @@
   const gameTitle = document.getElementById("game-title");
   const gameEmoji = document.getElementById("game-emoji");
   const toastEl = document.getElementById("toast");
-  const btnMusic = document.getElementById("btn-music");
+  const musicButtons = [
+    document.getElementById("btn-music"),
+    document.getElementById("btn-music-game")
+  ].filter(Boolean);
 
   let currentGame = null;
+  let currentGameId = null;
   let toastTimer = null;
+
+  const trackEvent = (name, params = {}) => {
+    try {
+      if (typeof gtag === "function") gtag("event", name, params);
+    } catch (_) {}
+  };
 
   const save = () => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({
@@ -37,7 +54,8 @@
       name: state.name,
       totalScore: state.totalScore,
       musicOn: state.musicOn,
-      trackIndex: state.trackIndex
+      trackIndex: state.trackIndex,
+      bestScores: state.bestScores
     }));
   };
 
@@ -47,6 +65,14 @@
       if (!raw) return;
       const data = JSON.parse(raw);
       Object.assign(state, data);
+      state.bestScores = {
+        draw: 0,
+        celebrity: 0,
+        blocks: 0,
+        landmark: 0,
+        aibattle: 0,
+        ...(data.bestScores || {})
+      };
     } catch (_) {}
   };
 
@@ -64,9 +90,15 @@
 
   const syncMusicButtons = () => {
     const icon = state.musicOn ? "🔊" : "🔇";
-    btnMusic.textContent = icon;
-    const dockBtn = document.getElementById("btn-music-dock");
-    if (dockBtn) dockBtn.textContent = icon;
+    musicButtons.forEach((btn) => { btn.textContent = icon; });
+  };
+
+  const refreshBestScores = () => {
+    document.querySelectorAll("[data-best-for]").forEach((el) => {
+      const id = el.getAttribute("data-best-for");
+      const best = Number(state.bestScores?.[id] || 0);
+      el.textContent = `최고 ${best} PTS`;
+    });
   };
 
   const refreshHome = () => {
@@ -75,6 +107,17 @@
     totalScoreEl.textContent = String(state.totalScore);
     runAvatar.textContent = state.avatar || "🎮";
     syncMusicButtons();
+    refreshBestScores();
+  };
+
+  const rememberBest = () => {
+    if (!currentGameId) return;
+    const prev = Number(state.bestScores[currentGameId] || 0);
+    if (state.runScore > prev) {
+      state.bestScores[currentGameId] = state.runScore;
+      save();
+      refreshBestScores();
+    }
   };
 
   const addScore = (n) => {
@@ -82,6 +125,7 @@
     state.totalScore += n;
     runScoreEl.textContent = String(state.runScore);
     totalScoreEl.textContent = String(state.totalScore);
+    rememberBest();
     save();
   };
 
@@ -130,6 +174,7 @@
     save();
     refreshHome();
     showScreen("home");
+    trackEvent("enter_home", { player_name: state.name });
     const track = await tryPlayMusic();
     if (track) toast(`🎵 ${track.title}`);
   });
@@ -149,7 +194,7 @@
     if (state.musicOn) {
       const track = await tryPlayMusic();
       syncMusicButtons();
-      toast(`🎵 ${track.title}`);
+      toast(track ? `🎵 ${track.title}` : "BGM ON");
     } else {
       SB_BGM.stop();
       syncMusicButtons();
@@ -177,10 +222,8 @@
     }
   };
 
-  btnMusic.addEventListener("click", toggleMusic);
-  document.getElementById("btn-music-dock")?.addEventListener("click", toggleMusic);
+  musicButtons.forEach((btn) => btn.addEventListener("click", toggleMusic));
   document.getElementById("btn-music-next")?.addEventListener("click", playNextTrack);
-  document.getElementById("btn-music-next-dock")?.addEventListener("click", playNextTrack);
   document.getElementById("btn-music-next-game")?.addEventListener("click", playNextTrack);
 
   document.querySelectorAll(".game-card").forEach((card) => {
@@ -189,21 +232,27 @@
       const game = Games[id];
       if (!game) return;
       if (currentGame && currentGame.unmount) currentGame.unmount();
+      rememberBest();
       currentGame = game;
+      currentGameId = id;
       state.runScore = 0;
       runScoreEl.textContent = "0";
       gameTitle.textContent = game.title;
       gameEmoji.textContent = game.emoji;
       gameRoot.innerHTML = "";
       showScreen("game");
+      syncMusicButtons();
+      trackEvent("select_game", { game_id: id, game_title: game.title });
       game.mount(gameRoot, ctx);
       await tryPlayMusic();
     });
   });
 
   document.getElementById("btn-back-home").addEventListener("click", () => {
+    rememberBest();
     if (currentGame && currentGame.unmount) currentGame.unmount();
     currentGame = null;
+    currentGameId = null;
     gameRoot.innerHTML = "";
     refreshHome();
     showScreen("home");

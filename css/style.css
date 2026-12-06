@@ -14,8 +14,9 @@
   --border: rgba(125, 211, 252, 0.28);
   --shadow: 0 20px 50px rgba(2, 12, 40, 0.45);
   --radius: 22px;
-  --font: "Outfit", system-ui, sans-serif;
+  --font: "Noto Sans KR", "Outfit", system-ui, sans-serif;
   --display: "Space Grotesk", "Outfit", sans-serif;
+  --ko-display: "Jua", "Noto Sans KR", sans-serif;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -177,76 +178,6 @@ body {
 }
 .icon-btn:hover { background: rgba(56, 189, 248, 0.2); }
 
-.music-dock {
-  position: fixed;
-  left: 12px;
-  bottom: 12px;
-  z-index: 41;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  max-width: min(420px, calc(100vw - 150px));
-  padding: 10px 12px;
-  border-radius: 16px;
-  border: 1px solid var(--border);
-  background: rgba(4, 18, 48, 0.92);
-  box-shadow: var(--shadow);
-  backdrop-filter: blur(10px);
-}
-.music-dock-btn {
-  width: 40px; height: 40px;
-  border-radius: 12px;
-  border: 1px solid var(--border);
-  background: rgba(56, 189, 248, 0.15);
-  color: var(--text);
-  font-size: 1.05rem;
-  cursor: pointer;
-  flex-shrink: 0;
-}
-.music-dock-info {
-  min-width: 0;
-  flex: 1;
-}
-.music-dock-info strong {
-  display: block;
-  font-size: 0.72rem;
-  color: var(--accent);
-  letter-spacing: 0.04em;
-}
-.music-dock-info span {
-  display: block;
-  font-size: 0.84rem;
-  font-weight: 700;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.music-dock-next {
-  flex-shrink: 0;
-  border: 0;
-  border-radius: 999px;
-  padding: 10px 12px;
-  font: inherit;
-  font-size: 0.82rem;
-  font-weight: 800;
-  color: #041029;
-  background: linear-gradient(135deg, #67e8f9, #38bdf8);
-  cursor: pointer;
-  white-space: nowrap;
-}
-.music-dock-next:hover { filter: brightness(1.06); }
-@media (max-width: 640px) {
-  .music-dock {
-    left: 8px;
-    right: 136px;
-    max-width: none;
-    padding: 8px 10px;
-    gap: 8px;
-  }
-  .music-dock-next { padding: 8px 10px; font-size: 0.75rem; }
-  .music-dock-info span { font-size: 0.75rem; }
-}
-
 .home-main { flex: 1; max-width: 1080px; width: 100%; margin: 0 auto; }
 .home-hero { text-align: center; margin: 10px 0 24px; }
 .home-hero h2 {
@@ -296,8 +227,24 @@ body {
   margin-bottom: 10px;
 }
 .game-emoji { font-size: 2rem; display: block; margin-bottom: 10px; }
-.game-card h3 { font-size: 1.15rem; margin-bottom: 6px; }
+.game-card h3 {
+  font-family: var(--ko-display);
+  font-size: 1.2rem;
+  margin-bottom: 6px;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
 .game-card p { color: var(--muted); font-size: 0.88rem; line-height: 1.4; }
+.game-best {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #062447;
+  background: linear-gradient(135deg, #fde68a, #fbbf24);
+}
 
 .site-footer {
   margin-top: 32px;
@@ -335,57 +282,57 @@ body {
     "badge arrow"
     "title arrow"
     "url arrow";
-  gap: 2px 16px;
-  width: min(100%, 420px);
-  margin: 6px auto 2px;
-  padding: 16px 18px;
+  gap: 1px 10px;
+  width: min(100%, 280px);
+  margin: 4px auto 2px;
+  padding: 10px 12px;
   text-align: left;
   text-decoration: none;
   color: #f5fbff;
-  border-radius: 18px;
+  border-radius: 14px;
   border: 1px solid rgba(125, 211, 252, 0.35);
   background:
     linear-gradient(135deg, rgba(14, 70, 140, 0.95), rgba(8, 36, 84, 0.92)),
     radial-gradient(circle at 90% 10%, rgba(56, 189, 248, 0.28), transparent 45%);
-  box-shadow: 0 10px 28px rgba(2, 16, 40, 0.35);
+  box-shadow: 0 8px 20px rgba(2, 16, 40, 0.3);
   transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
 }
 .footer-tm-card:hover {
-  transform: translateY(-2px);
+  transform: translateY(-1px);
   border-color: rgba(125, 211, 252, 0.7);
-  box-shadow: 0 14px 34px rgba(2, 24, 56, 0.45);
+  box-shadow: 0 10px 24px rgba(2, 24, 56, 0.4);
 }
 .footer-tm-badge {
   grid-area: badge;
-  font-size: 0.72rem;
+  font-size: 0.62rem;
   font-weight: 800;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.1em;
   color: #7dd3fc;
 }
 .footer-tm-title {
   grid-area: title;
-  font-family: var(--display);
-  font-size: 1.12rem;
-  font-weight: 800;
-  line-height: 1.3;
+  font-family: var(--ko-display);
+  font-size: 0.95rem;
+  font-weight: 400;
+  line-height: 1.25;
 }
 .footer-tm-url {
   grid-area: url;
-  font-size: 0.92rem;
+  font-size: 0.78rem;
   font-weight: 600;
   color: #b6dcff;
 }
 .footer-tm-arrow {
   grid-area: arrow;
   align-self: center;
-  width: 42px;
-  height: 42px;
+  width: 32px;
+  height: 32px;
   display: grid;
   place-items: center;
   border-radius: 999px;
   background: linear-gradient(135deg, #67e8f9, #38bdf8);
   color: #041029;
-  font-size: 1.2rem;
+  font-size: 1rem;
   font-weight: 800;
 }
 .ncs-credit {
@@ -400,11 +347,11 @@ body {
   font-size: 0.92rem;
   font-weight: 600;
 }
-@media (max-width: 640px) {
-  .music-dock {
-    right: 8px;
-    left: 8px;
-  }
+.intro-sub,
+.btn-primary,
+.name-input,
+.home-hero p {
+  font-family: var(--font);
 }
 
 /* Game shell */

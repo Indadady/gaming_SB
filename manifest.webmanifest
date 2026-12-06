@@ -1,0 +1,20 @@
+{
+  "name": "gaming_SB · Father & Son · Sebastian",
+  "short_name": "gaming_SB",
+  "description": "Sebastian(성빈)과 함께 만드는 게임 월드",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#041029",
+  "theme_color": "#0e4db3",
+  "lang": "ko",
+  "icons": [
+    {
+      "src": "assets/og-thumbnail.jpg",
+      "sizes": "1280x720",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}
