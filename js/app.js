@@ -320,6 +320,7 @@
       showScreen("game");
       syncMusicButtons();
       trackEvent("select_game", { game_id: id, game_title: game.title });
+      if (window.SB_ANALYTICS) SB_ANALYTICS.bumpPlay(id);
       game.mount(gameRoot, ctx);
       await tryPlayMusic();
     });
@@ -399,6 +400,9 @@
   if (window.SB_BGM) {
     SB_BGM.setTrack(state.trackIndex || 0);
     SB_BGM.warmup();
+  }
+  if (window.SB_ANALYTICS) {
+    SB_ANALYTICS.init().catch(() => {});
   }
   if (state.avatar && state.name) {
     refreshHome();

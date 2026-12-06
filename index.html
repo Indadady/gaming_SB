@@ -30,14 +30,19 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;600;700;800&family=Outfit:wght@400;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=20260329n" />
-  <!-- GA4 -->
+  <link rel="stylesheet" href="css/style.css?v=20260329o" />
+  <!-- Tourmaker GA4 (측정 ID G-JLH9GD9SVR) — 수집 + 조회 패널 연동 -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-JLH9GD9SVR"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){ dataLayer.push(arguments); }
     gtag('js', new Date());
-    gtag('config', 'G-JLH9GD9SVR', { anonymize_ip: true });
+    gtag('config', 'G-JLH9GD9SVR', {
+      anonymize_ip: true,
+      page_title: 'gaming_SB',
+      page_path: '/gaming_SB/',
+      content_group: 'gaming_SB'
+    });
   </script>
 </head>
 <body>
@@ -77,6 +82,9 @@
       <div class="home-hero">
         <h2>게임 고르기</h2>
         <p>원하는 미션을 골라 플레이하세요!</p>
+        <p class="tm-view-chip">📊 실시간 방문자 <span class="tm-view-count-val">-</span>회
+          <button type="button" class="tm-analytics-link" id="btn-tm-analytics" title="투어메이커 애널리틱스">애널리틱스</button>
+        </p>
       </div>
       <div class="game-grid">
         <button class="game-card" data-game="draw">
@@ -141,12 +149,13 @@
     <footer class="site-footer">
       <span class="footer-byline">Designed &amp; Coded by Father &amp; Son · Sebastian (Sungbin)</span>
       <span class="footer-credit">본 웹페이지는 <strong>19년생 이성빈</strong>의 기획과 투어메이커의 트래블테크 기술로 제작되었습니다.</span>
-      <a class="footer-tm-card" href="https://tourmaker.kr/?utm_source=gaming_sb&amp;utm_medium=footer&amp;utm_campaign=sebastian" target="_blank" rel="noopener noreferrer">
+      <a class="footer-tm-card" href="https://tourmaker.kr/?utm_source=gaming_sb&amp;utm_medium=footer&amp;utm_campaign=sebastian" target="_blank" rel="noopener noreferrer" data-tm-analytics-open>
         <span class="footer-tm-badge">TOURMAKER</span>
         <span class="footer-tm-title">투어메이커 홈페이지</span>
         <span class="footer-tm-url">tourmaker.kr</span>
         <span class="footer-tm-arrow" aria-hidden="true">→</span>
       </a>
+      <p class="footer-analytics-hint">📊 방문자 <span class="tm-view-count-val">-</span>회 · 카드 5번 연타 또는 URL <code>?analytics=1</code> 로 애널리틱스 조회</p>
       <span id="ncs-now">🎵 BGM · NoCopyrightSounds (NCS) EDM</span>
       <span id="ncs-credit" class="ncs-credit">Music provided by NoCopyrightSounds · ncs.io</span>
     </footer>
@@ -188,22 +197,53 @@
     </div>
   </div>
 
+  <!-- Tourmaker Analytics viewer -->
+  <div id="tm-analytics-modal" class="tm-analytics-modal" hidden>
+    <div class="tm-analytics-backdrop" id="tm-analytics-backdrop"></div>
+    <div class="tm-analytics-card" role="dialog" aria-modal="true" aria-labelledby="tm-analytics-title">
+      <div class="tm-analytics-head">
+        <div>
+          <p class="tm-analytics-eyebrow">TOURMAKER ANALYTICS</p>
+          <h3 id="tm-analytics-title">gaming_SB 애널리틱스</h3>
+        </div>
+        <button type="button" class="icon-btn" id="tm-analytics-close" aria-label="닫기">✕</button>
+      </div>
+      <div class="tm-analytics-grid">
+        <div class="tm-analytics-stat">
+          <span>실시간 방문자</span>
+          <strong><span class="tm-view-count-val">-</span>회</strong>
+        </div>
+        <div class="tm-analytics-stat">
+          <span>GA4 측정 ID</span>
+          <strong>G-JLH9GD9SVR</strong>
+        </div>
+      </div>
+      <p class="tm-analytics-desc">투어메이커 공통 GA4에 이미 수집 중입니다. 상세 보고서(유입·기기·이벤트)는 구글 애널리틱스에서 확인하세요.</p>
+      <div id="tm-analytics-plays"></div>
+      <div class="tm-analytics-actions">
+        <button type="button" class="btn-primary" id="tm-analytics-ga">구글 애널리틱스(GA4) 열기</button>
+      </div>
+      <p class="tm-analytics-tip">GA4 → 보고서 → 참여 → 페이지 및 화면에서 경로 <code>gaming_SB</code> 로 필터하면 됩니다.</p>
+    </div>
+  </div>
+
   <script src="https://www.gstatic.com/firebasejs/11.6.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/11.6.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore-compat.js"></script>
-  <script src="js/data.js?v=20260329n"></script>
-  <script src="js/celebrities.js?v=20260329n"></script>
-  <script src="js/landmarks.js?v=20260329n"></script>
-  <script src="js/flags.js?v=20260329n"></script>
-  <script src="js/bgm.js?v=20260329n"></script>
-  <script src="js/rank.js?v=20260329n"></script>
-  <script src="js/games/draw.js?v=20260329n"></script>
-  <script src="js/games/celebrity.js?v=20260329n"></script>
-  <script src="js/games/blocks.js?v=20260329n"></script>
-  <script src="js/games/landmark.js?v=20260329n"></script>
-  <script src="js/games/aibattle.js?v=20260329n"></script>
-  <script src="js/games/flagquiz.js?v=20260329n"></script>
-  <script src="js/games/rankbattle.js?v=20260329n"></script>
-  <script src="js/app.js?v=20260329n"></script>
+  <script src="js/data.js?v=20260329o"></script>
+  <script src="js/celebrities.js?v=20260329o"></script>
+  <script src="js/landmarks.js?v=20260329o"></script>
+  <script src="js/flags.js?v=20260329o"></script>
+  <script src="js/bgm.js?v=20260329o"></script>
+  <script src="js/rank.js?v=20260329o"></script>
+  <script src="js/analytics.js?v=20260329o"></script>
+  <script src="js/games/draw.js?v=20260329o"></script>
+  <script src="js/games/celebrity.js?v=20260329o"></script>
+  <script src="js/games/blocks.js?v=20260329o"></script>
+  <script src="js/games/landmark.js?v=20260329o"></script>
+  <script src="js/games/aibattle.js?v=20260329o"></script>
+  <script src="js/games/flagquiz.js?v=20260329o"></script>
+  <script src="js/games/rankbattle.js?v=20260329o"></script>
+  <script src="js/app.js?v=20260329o"></script>
 </body>
 </html>
