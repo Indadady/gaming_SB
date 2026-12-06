@@ -702,12 +702,15 @@ body {
 /* Celebrity */
 .celeb-layout { display: grid; gap: 14px; }
 .celeb-hint {
-  font-size: 1.2rem;
-  line-height: 1.5;
-  padding: 18px;
+  font-size: 1.05rem;
+  line-height: 1.65;
+  padding: 18px 18px 16px;
   border-radius: 16px;
   background: linear-gradient(135deg, rgba(14, 165, 233, 0.18), rgba(30, 64, 175, 0.25));
   border: 1px solid var(--border);
+  white-space: normal;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 .celeb-meta { display: flex; gap: 10px; flex-wrap: wrap; color: var(--muted); font-size: 0.85rem; }
 .badge {
