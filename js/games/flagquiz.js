@@ -29,7 +29,7 @@ Games.flagquiz = {
       <div class="landmark-layout flag-layout">
         <div class="quiz-setup" id="fq-setup">
           <h3>국기·수도 퀴즈 준비</h3>
-          <p>8지선다 도전 난이도입니다. 나라 이름 다음에 수도까지 맞춰보세요.</p>
+          <p>8지선다 도전 난이도입니다. 나라 이름 다음에 짧은 국가 설명과 함께 수도까지 맞춰보세요.</p>
           <div class="quiz-session-toggles" id="fq-session">
             <button type="button" class="rank-dur-btn active" data-n="10">10개국</button>
             <button type="button" class="rank-dur-btn" data-n="20">20개국</button>
@@ -47,6 +47,7 @@ Games.flagquiz = {
             <div id="fq-loading" class="lm-loading" hidden>국기 불러오는 중...</div>
             <img id="fq-img" class="flag-img" alt="세계 국기" referrerpolicy="no-referrer" decoding="async" />
           </div>
+          <p class="flag-blurb" id="fq-blurb" hidden></p>
           <p class="blocks-tip" id="fq-feedback">국기를 보고 나라 이름을 맞춰보세요!</p>
           <div class="landmark-options" id="fq-options"></div>
         </div>
@@ -59,10 +60,22 @@ Games.flagquiz = {
     const loading = root.querySelector("#fq-loading");
     const optionsEl = root.querySelector("#fq-options");
     const feedback = root.querySelector("#fq-feedback");
+    const blurbEl = root.querySelector("#fq-blurb");
     const roundEl = root.querySelector("#fq-round");
     const totalEl = root.querySelector("#fq-total");
     const phaseEl = root.querySelector("#fq-phase");
     const sessionBox = root.querySelector("#fq-session");
+
+    const showBlurb = (item, visible) => {
+      const text = (item && item.blurb) ? String(item.blurb).trim() : "";
+      if (!visible || !text) {
+        blurbEl.hidden = true;
+        blurbEl.textContent = "";
+        return;
+      }
+      blurbEl.hidden = false;
+      blurbEl.textContent = text;
+    };
 
     sessionBox.querySelectorAll(".rank-dur-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -105,6 +118,7 @@ Games.flagquiz = {
       if (phase === "country") {
         phaseEl.textContent = "나라 이름";
         phaseEl.className = "badge hard";
+        showBlurb(item, false);
         feedback.textContent = "이 국기의 나라는? (8지선다 · 도전)";
         optionsEl.innerHTML = "";
         fillChoices(item, "country").forEach((name) => {
@@ -131,6 +145,7 @@ Games.flagquiz = {
               btn.classList.add("wrong");
               feedback.textContent = `아쉬워요! 나라는 ${item.country} · 수도도 도전!`;
             }
+            showBlurb(item, true);
             setTimeout(() => { phase = "capital"; render(); }, 850);
           });
           optionsEl.appendChild(btn);
@@ -140,6 +155,7 @@ Games.flagquiz = {
 
       phaseEl.textContent = "수도";
       phaseEl.className = "badge";
+      showBlurb(item, true);
       feedback.textContent = `${item.country}의 수도는? (8지선다 · 도전)`;
       optionsEl.innerHTML = "";
       fillChoices(item, "capital").forEach((name) => {
@@ -166,6 +182,7 @@ Games.flagquiz = {
             btn.classList.add("wrong");
             feedback.textContent = `아쉬워요! ${item.country}의 수도는 ${item.capital}`;
           }
+          showBlurb(item, true);
           setTimeout(() => {
             index += 1;
             phase = "country";
@@ -173,6 +190,7 @@ Games.flagquiz = {
               feedback.textContent = `🏁 세션 완료! 나라 ${correctCountry}/${pool.length} · 수도 ${correctCapital}/${pool.length}`;
               optionsEl.innerHTML = "";
               loading.hidden = true;
+              showBlurb(null, false);
               return;
             }
             render();

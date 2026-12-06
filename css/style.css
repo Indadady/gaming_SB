@@ -1024,6 +1024,17 @@ body {
   box-shadow: 0 12px 28px rgba(0,0,0,0.35);
   transition: opacity 0.2s ease;
 }
+.flag-blurb {
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(15, 23, 42, 0.45);
+  color: #e2e8f0;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  text-align: center;
+}
 .landmark-photo-wrap {
   position: relative;
   border-radius: 18px;
