@@ -245,6 +245,151 @@ body {
   color: #062447;
   background: linear-gradient(135deg, #fde68a, #fbbf24);
 }
+.game-card-rank {
+  border-color: rgba(251, 191, 36, 0.45);
+  background: linear-gradient(165deg, rgba(120, 70, 10, 0.45), rgba(14, 40, 90, 0.75));
+}
+.game-best-live {
+  background: linear-gradient(135deg, #67e8f9, #38bdf8);
+  color: #041029;
+}
+.battle-banner {
+  margin-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 14px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  border: 1px solid rgba(251, 191, 36, 0.4);
+  background: rgba(8, 28, 64, 0.85);
+}
+.battle-banner strong { color: #fde68a; }
+.battle-banner .btn-ghost {
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,0.06);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 8px 12px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.rank-wrap { display: grid; gap: 14px; }
+.rank-hero h3 {
+  font-family: var(--ko-display);
+  font-size: 1.45rem;
+  font-weight: 400;
+}
+.rank-hero p { color: var(--muted); margin-top: 6px; }
+.rank-panel {
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: rgba(4, 18, 48, 0.45);
+  padding: 16px;
+}
+.rank-field {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 12px;
+  text-align: left;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #cfe7ff;
+}
+.rank-field input,
+.rank-field select {
+  width: 100%;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,0.06);
+  color: var(--text);
+  padding: 12px 14px;
+  font: inherit;
+  font-size: 1rem;
+}
+.rank-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.rank-actions .btn-ghost,
+.rank-room-actions .btn-ghost {
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,0.06);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 12px 16px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.rank-hint { margin-top: 12px; color: var(--muted); font-size: 0.86rem; }
+.rank-room-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.rank-code-chip {
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+}
+.rank-code-chip strong {
+  display: inline-block;
+  margin-left: 6px;
+  font-size: 1.25rem;
+  color: #fff;
+  letter-spacing: 0.06em;
+}
+.rank-timer {
+  margin-top: 4px;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #fde68a;
+}
+.rank-room-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.rank-board {
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+.rank-row {
+  display: grid;
+  grid-template-columns: 36px 36px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid transparent;
+}
+.rank-row.me {
+  border-color: rgba(56, 189, 248, 0.55);
+  background: rgba(14, 116, 180, 0.25);
+}
+.rank-pos { font-weight: 800; color: var(--accent); }
+.rank-avatar { font-size: 1.2rem; text-align: center; }
+.rank-name { font-weight: 700; text-align: left; }
+.rank-score { font-weight: 800; color: #fde68a; }
+.rank-empty { color: var(--muted); padding: 12px; }
+.rank-play-row {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  display: grid;
+  gap: 10px;
+}
+.rank-play-row p { color: var(--muted); font-size: 0.9rem; }
+.rank-my {
+  margin-top: 12px;
+  font-weight: 800;
+  color: #7dd3fc;
+}
 
 .site-footer {
   margin-top: 32px;

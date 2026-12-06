@@ -30,7 +30,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;600;700;800&family=Outfit:wght@400;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=20260329e" />
+  <link rel="stylesheet" href="css/style.css?v=20260329f" />
   <!-- GA4 -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-JLH9GD9SVR"></script>
   <script>
@@ -114,6 +114,19 @@
           <p>랜덤 제시어로 포인트 쟁탈</p>
           <span class="game-best" data-best-for="aibattle">최고 0 PTS</span>
         </button>
+        <button class="game-card game-card-rank" data-game="rankbattle">
+          <span class="game-num">06</span>
+          <span class="game-emoji">🏆</span>
+          <h3>랭킹 배틀</h3>
+          <p>교실 친구와 5분 점수 경쟁</p>
+          <span class="game-best game-best-live" id="rank-live-chip">LIVE 랭킹</span>
+        </button>
+      </div>
+      <div class="battle-banner" id="battle-banner" hidden>
+        <strong>랭킹 배틀 진행 중</strong>
+        <span id="battle-banner-timer">5:00</span>
+        <span id="battle-banner-score">배틀 0 PTS</span>
+        <button type="button" class="btn-ghost" id="battle-banner-open">순위 보기</button>
       </div>
     </main>
 
@@ -154,14 +167,19 @@
   <!-- Toast -->
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="js/data.js?v=20260329e"></script>
-  <script src="js/landmarks.js?v=20260329e"></script>
-  <script src="js/bgm.js?v=20260329e"></script>
-  <script src="js/games/draw.js?v=20260329e"></script>
-  <script src="js/games/celebrity.js?v=20260329e"></script>
-  <script src="js/games/blocks.js?v=20260329e"></script>
-  <script src="js/games/landmark.js?v=20260329e"></script>
-  <script src="js/games/aibattle.js?v=20260329e"></script>
-  <script src="js/app.js?v=20260329e"></script>
+  <script src="https://www.gstatic.com/firebasejs/11.6.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/11.6.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore-compat.js"></script>
+  <script src="js/data.js?v=20260329f"></script>
+  <script src="js/landmarks.js?v=20260329f"></script>
+  <script src="js/bgm.js?v=20260329f"></script>
+  <script src="js/rank.js?v=20260329f"></script>
+  <script src="js/games/draw.js?v=20260329f"></script>
+  <script src="js/games/celebrity.js?v=20260329f"></script>
+  <script src="js/games/blocks.js?v=20260329f"></script>
+  <script src="js/games/landmark.js?v=20260329f"></script>
+  <script src="js/games/aibattle.js?v=20260329f"></script>
+  <script src="js/games/rankbattle.js?v=20260329f"></script>
+  <script src="js/app.js?v=20260329f"></script>
 </body>
 </html>

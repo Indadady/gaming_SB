@@ -111,13 +111,29 @@
   };
 
   const rememberBest = () => {
-    if (!currentGameId) return;
+    if (!currentGameId || currentGameId === "rankbattle") return;
     const prev = Number(state.bestScores[currentGameId] || 0);
     if (state.runScore > prev) {
       state.bestScores[currentGameId] = state.runScore;
       save();
       refreshBestScores();
     }
+  };
+
+  const syncBattleBanner = () => {
+    const banner = document.getElementById("battle-banner");
+    if (!banner || !window.SB_RANK) return;
+    const active = SB_RANK.isActive();
+    banner.hidden = !active;
+    if (!active) return;
+    const ms = SB_RANK.remainingMs();
+    const s = Math.ceil(ms / 1000);
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    const timer = document.getElementById("battle-banner-timer");
+    const score = document.getElementById("battle-banner-score");
+    if (timer) timer.textContent = `${m}:${String(r).padStart(2, "0")}`;
+    if (score) score.textContent = `배틀 ${SB_RANK.session.battleScore || 0} PTS`;
   };
 
   const addScore = (n) => {
@@ -127,6 +143,11 @@
     totalScoreEl.textContent = String(state.totalScore);
     rememberBest();
     save();
+    if (window.SB_RANK && SB_RANK.isActive()) {
+      SB_RANK.addBattlePoints(n, { name: state.name, avatar: state.avatar })
+        .then(() => syncBattleBanner())
+        .catch(() => {});
+    }
   };
 
   const ctx = { state, toast, addScore };
@@ -256,6 +277,16 @@
     gameRoot.innerHTML = "";
     refreshHome();
     showScreen("home");
+    syncBattleBanner();
+  });
+
+  document.getElementById("battle-banner-open")?.addEventListener("click", async () => {
+    const card = document.querySelector('.game-card[data-game="rankbattle"]');
+    card?.click();
+  });
+
+  document.addEventListener("sb-rank-update", () => {
+    syncBattleBanner();
   });
 
   load();
@@ -268,6 +299,36 @@
     showScreen("home");
   } else {
     showScreen("intro");
+  }
+
+  // ?room=코드 로 들어오면 프로필 준비 후 랭킹 배틀 참가
+  const bootRoom = new URLSearchParams(location.search).get("room");
+  if (bootRoom) {
+    const tryAutoJoin = async () => {
+      if (!(state.avatar && state.name)) {
+        toast("캐릭터와 닉네임을 정한 뒤 랭킹 방에 입장해요");
+        return;
+      }
+      try {
+        await SB_RANK.joinRoom({
+          code: bootRoom,
+          name: state.name,
+          avatar: state.avatar
+        });
+        toast(`랭킹 방 참가 · ${SB_RANK.normalizeCode(bootRoom)}`);
+        document.querySelector('.game-card[data-game="rankbattle"]')?.click();
+      } catch (err) {
+        toast(err.message || "방 참가에 실패했어요.");
+      }
+    };
+    if (state.avatar && state.name) tryAutoJoin();
+    else {
+      const oldEnter = btnEnter.onclick;
+      btnEnter.addEventListener("click", () => {
+        setTimeout(tryAutoJoin, 50);
+      }, { once: true });
+      void oldEnter;
+    }
   }
 
   // 모바일/카톡 등: 첫 터치에서 음악 잠금 해제
