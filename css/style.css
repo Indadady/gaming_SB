@@ -345,31 +345,35 @@ body {
   right: 12px;
   bottom: 12px;
   z-index: 40;
-  width: 160px;
-  height: 90px;
+  width: 200px;
+  height: 113px;
   border-radius: 12px;
   overflow: hidden;
   border: 1px solid var(--border);
   box-shadow: var(--shadow);
   background: #000;
-  opacity: 0.92;
+  opacity: 0.98;
 }
 .ncs-player-wrap iframe,
 #ncs-player {
-  width: 160px !important;
-  height: 90px !important;
+  width: 200px !important;
+  height: 113px !important;
 }
 @media (max-width: 640px) {
   .ncs-player-wrap {
-    width: 120px;
-    height: 68px;
+    width: 160px;
+    height: 90px;
     right: 8px;
-    bottom: 8px;
+    bottom: 72px;
   }
   .ncs-player-wrap iframe,
   #ncs-player {
-    width: 120px !important;
-    height: 68px !important;
+    width: 160px !important;
+    height: 90px !important;
+  }
+  .music-dock {
+    right: 8px;
+    left: 8px;
   }
 }
 

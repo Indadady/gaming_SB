@@ -88,11 +88,22 @@
   const ctx = { state, toast, addScore };
 
   const tryPlayMusic = async () => {
-    if (!state.musicOn) return;
-    SB_BGM.setTrack(state.trackIndex || 0);
-    const track = await SB_BGM.start();
-    syncMusicButtons();
-    return track;
+    if (!state.musicOn) return null;
+    if (!window.SB_BGM) {
+      toast("음악 모듈을 불러오지 못했어요. 새로고침 해주세요.");
+      return null;
+    }
+    try {
+      SB_BGM.setTrack(state.trackIndex || 0);
+      const track = await SB_BGM.start();
+      state.trackIndex = SB_BGM.getTrackIndex();
+      syncMusicButtons();
+      save();
+      return track;
+    } catch (_) {
+      toast("음악 재생에 실패했어요. 🔊 버튼을 다시 눌러보세요.");
+      return null;
+    }
   };
 
   // Avatar picker
@@ -147,16 +158,23 @@
   };
 
   const playNextTrack = async () => {
-    const track = SB_BGM.next();
-    state.trackIndex = SB_BGM.getTrackIndex();
-    save();
+    if (!window.SB_BGM) {
+      toast("음악 모듈을 불러오지 못했어요. 새로고침 해주세요.");
+      return;
+    }
     if (!state.musicOn) {
       state.musicOn = true;
       save();
     }
-    await tryPlayMusic();
-    syncMusicButtons();
-    toast(`⏭ 다음 노래 · ${track.title}`);
+    try {
+      const track = await SB_BGM.next();
+      state.trackIndex = SB_BGM.getTrackIndex();
+      save();
+      syncMusicButtons();
+      toast(`⏭ 다음 노래 · ${track.title}`);
+    } catch (_) {
+      toast("다음 노래 재생에 실패했어요. 다시 눌러보세요.");
+    }
   };
 
   btnMusic.addEventListener("click", toggleMusic);
@@ -192,11 +210,30 @@
   });
 
   load();
-  SB_BGM.setTrack(state.trackIndex || 0);
+  if (window.SB_BGM) {
+    SB_BGM.setTrack(state.trackIndex || 0);
+    SB_BGM.warmup();
+  }
   if (state.avatar && state.name) {
     refreshHome();
     showScreen("home");
   } else {
     showScreen("intro");
   }
+
+  // 모바일/카톡 등: 첫 터치에서 음악 잠금 해제
+  let musicGestureBound = false;
+  const unlockMusicOnGesture = async () => {
+    if (musicGestureBound || !state.musicOn || !window.SB_BGM) return;
+    if (SB_BGM.isPlaying()) {
+      musicGestureBound = true;
+      return;
+    }
+    musicGestureBound = true;
+    const track = await tryPlayMusic();
+    if (track) toast(`🎵 ${track.title}`);
+  };
+  ["pointerdown", "touchstart", "keydown"].forEach((evt) => {
+    document.addEventListener(evt, unlockMusicOnGesture, { once: true, passive: true });
+  });
 })();

@@ -17,7 +17,8 @@ bgm_path = ROOT / "js" / "bgm.js"
 src = bgm_path.read_text(encoding="utf-8")
 
 def js_str(s):
-  return json.dumps(s, ensure_ascii=False)
+  # Keep credits on one line so the generated JS stays valid
+  return json.dumps(" · ".join(str(s).splitlines()), ensure_ascii=False)
 
 lines = ["  const tracks = ["]
 for t in uniq:
