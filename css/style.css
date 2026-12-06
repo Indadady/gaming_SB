@@ -382,6 +382,18 @@ body {
   object-fit: cover;
   display: block;
   filter: saturate(1.05);
+  transition: opacity 0.2s ease;
+  background: #03122e;
+}
+.lm-loading {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  font-weight: 700;
+  background: rgba(3, 18, 48, 0.72);
 }
 .landmark-fog {
   position: absolute; inset: 0;
