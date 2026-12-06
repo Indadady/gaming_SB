@@ -14,7 +14,18 @@
       landmark: 0,
       aibattle: 0,
       flagquiz: 0
-    }
+    },
+    battleByGame: {},
+    _battleRoundId: ""
+  };
+
+  const GAME_LABELS = {
+    draw: "그림",
+    celebrity: "타자",
+    blocks: "블록",
+    landmark: "랜드마크",
+    aibattle: "AI배틀",
+    flagquiz: "국기"
   };
 
   const screens = {
@@ -122,6 +133,19 @@
     }
   };
 
+  const resetBattleBreakdown = () => {
+    state.battleByGame = {};
+    state._battleRoundId = window.SB_RANK?.session?.roundId || "";
+  };
+
+  const battleBreakdownText = () => {
+    const parts = Object.entries(state.battleByGame || {})
+      .filter(([, v]) => Number(v) > 0)
+      .sort((a, b) => b[1] - a[1])
+      .map(([id, v]) => `${GAME_LABELS[id] || id} ${v}`);
+    return parts.length ? parts.join(" · ") : "";
+  };
+
   const syncBattleBanner = () => {
     const banner = document.getElementById("battle-banner");
     if (!banner || !window.SB_RANK) return;
@@ -129,14 +153,24 @@
     const active = SB_RANK.isActive();
     banner.hidden = !active;
     if (!active) return;
+    // 새 라운드 시작 시 기여 점수 리셋
+    if (SB_RANK.session.roundId && SB_RANK.session.roundId !== state._battleRoundId) {
+      resetBattleBreakdown();
+    }
     const ms = SB_RANK.remainingMs();
     const s = Math.ceil(ms / 1000);
     const m = Math.floor(s / 60);
     const r = s % 60;
     const timer = document.getElementById("battle-banner-timer");
     const score = document.getElementById("battle-banner-score");
+    const breakEl = document.getElementById("battle-banner-break");
     if (timer) timer.textContent = `${m}:${String(r).padStart(2, "0")}`;
-    if (score) score.textContent = `배틀 ${SB_RANK.session.battleScore || 0} PTS`;
+    if (score) score.textContent = `배틀 ${SB_RANK.session.battleScore || 0}점`;
+    if (breakEl) {
+      const t = battleBreakdownText();
+      breakEl.textContent = t ? `기여 ${t}` : "기여 집계 중";
+      breakEl.hidden = false;
+    }
   };
 
   const addScore = (n) => {
@@ -154,6 +188,12 @@
     save();
 
     if (battleLive) {
+      if (SB_RANK.session.roundId && SB_RANK.session.roundId !== state._battleRoundId) {
+        resetBattleBreakdown();
+      }
+      if (currentGameId && currentGameId !== "rankbattle") {
+        state.battleByGame[currentGameId] = Number(state.battleByGame[currentGameId] || 0) + Number(n || 0);
+      }
       SB_RANK.addBattlePoints(n, { name: state.name, avatar: state.avatar })
         .then(() => syncBattleBanner())
         .catch(() => {});
@@ -166,7 +206,7 @@
     }
   };
 
-  const ctx = { state, toast, addScore };
+  const ctx = { state, toast, addScore, battleBreakdownText, GAME_LABELS };
 
   const tryPlayMusic = async () => {
     if (!state.musicOn) return null;

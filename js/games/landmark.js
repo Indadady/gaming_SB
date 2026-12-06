@@ -59,6 +59,14 @@ Games.landmark = {
             <span id="lm-hint-text" class="quiz-hint-text"></span>
           </div>
           <div class="landmark-options" id="lm-options"></div>
+          <div class="lm-gallery-link" id="lm-gallery-link" hidden>
+            <div class="lm-gallery-head">
+              <strong>내 그림 도감과 연결</strong>
+              <span id="lm-gallery-msg">정답을 맞히면 도감 스탬프가 열려요</span>
+            </div>
+            <div class="lm-gallery-strip" id="lm-gallery-strip"></div>
+            <button type="button" class="btn hot" id="lm-gallery-stamp" hidden>🏅 이 랜드마크를 도감에 스탬프</button>
+          </div>
         </div>
       </div>
     `;
@@ -75,6 +83,42 @@ Games.landmark = {
     const hintBtn = root.querySelector("#lm-hint-btn");
     const hintText = root.querySelector("#lm-hint-text");
     const sessionBox = root.querySelector("#lm-session");
+    const galleryLink = root.querySelector("#lm-gallery-link");
+    const galleryStrip = root.querySelector("#lm-gallery-strip");
+    const galleryMsg = root.querySelector("#lm-gallery-msg");
+    const galleryStampBtn = root.querySelector("#lm-gallery-stamp");
+
+    const GALLERY_KEY = "gaming_SB_gallery_v1";
+    const loadGallery = () => {
+      try { return JSON.parse(localStorage.getItem(GALLERY_KEY) || "[]"); }
+      catch (_) { return []; }
+    };
+    const saveGallery = (items) => {
+      localStorage.setItem(GALLERY_KEY, JSON.stringify(items.slice(0, 24)));
+    };
+
+    const refreshGalleryStrip = (item, unlocked) => {
+      const items = loadGallery();
+      galleryLink.hidden = false;
+      galleryStampBtn.hidden = !unlocked;
+      galleryStampBtn.dataset.name = item?.name || "";
+      galleryStampBtn.dataset.country = item?.country || "";
+      if (!items.length) {
+        galleryMsg.textContent = unlocked
+          ? "도감이 비어 있어요. 그림그리기에서 그리고 도감에 넣어 보세요!"
+          : "그림그리기 도감과 연결됩니다";
+        galleryStrip.innerHTML = `<p class="blocks-tip">도감 작품이 아직 없어요</p>`;
+        return;
+      }
+      galleryMsg.textContent = unlocked
+        ? `정답! 내 도감 ${items.length}작품 · 스탬프를 남겨보세요`
+        : `내 도감 ${items.length}작품 · 정답 맞히면 스탬프 가능`;
+      galleryStrip.innerHTML = items.slice(0, 6).map((it) => `
+        <figure class="lm-gallery-thumb">
+          <img src="${it.dataUrl}" alt="${it.title || "도감"}" />
+          <figcaption>${it.stamp || "🏅"} ${it.title || "작품"}</figcaption>
+        </figure>`).join("");
+    };
 
     sessionBox.querySelectorAll(".rank-dur-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -125,6 +169,7 @@ Games.landmark = {
       diffEl.className = "badge" + (item.difficulty === "hard" ? " hard" : "");
       setImage(item);
       feedback.textContent = `나라 힌트: ${item.country || "세계"} · 이름을 고르세요`;
+      refreshGalleryStrip(item, false);
 
       const wrong = shuffle(bank.filter((l) => l.name !== item.name)).slice(0, 7).map((l) => l.name);
       const choices = shuffle([item.name, ...wrong]);
@@ -150,9 +195,11 @@ Games.landmark = {
             ctx.addScore(gained);
             feedback.textContent = `정답! ${item.name} · +${gained}점`;
             ctx.toast(`🌍 정답! +${gained}`);
+            refreshGalleryStrip(item, true);
           } else {
             btn.classList.add("wrong");
             feedback.textContent = `아쉬워요! 정답은 ${item.name}`;
+            refreshGalleryStrip(item, false);
           }
           setTimeout(() => {
             index += 1;
@@ -161,14 +208,33 @@ Games.landmark = {
               optionsEl.innerHTML = "";
               loading.hidden = true;
               hintBtn.disabled = true;
+              galleryStampBtn.hidden = true;
               return;
             }
             render();
-          }, 850);
+          }, correct ? 1400 : 850);
         });
         optionsEl.appendChild(btn);
       });
     };
+
+    galleryStampBtn.addEventListener("click", () => {
+      const name = galleryStampBtn.dataset.name || "랜드마크";
+      const country = galleryStampBtn.dataset.country || "";
+      const items = loadGallery();
+      items.unshift({
+        title: name.slice(0, 24),
+        stamp: "🌍",
+        dataUrl: img.src || "",
+        at: Date.now(),
+        note: country
+      });
+      saveGallery(items);
+      ctx.addScore(25);
+      ctx.toast(`🏅 ${name} 도감 스탬프! +25`);
+      refreshGalleryStrip({ name, country }, true);
+      galleryStampBtn.hidden = true;
+    });
 
     hintBtn.addEventListener("click", () => {
       if (!started || locked || index >= pool.length) return;

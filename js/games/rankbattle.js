@@ -52,7 +52,8 @@ Games.rankbattle = {
             <p>배틀 중에는 홈으로 가서 아무 게임이나 플레이하세요. 점수가 실시간 순위에 반영됩니다.</p>
             <button type="button" class="btn-primary" id="rank-to-home">게임 하러 가기</button>
           </div>
-          <p class="rank-my" id="rank-my">내 배틀 점수 0 PTS</p>
+          <p class="rank-my" id="rank-my">내 배틀 점수 0점</p>
+          <p class="rank-break" id="rank-break">게임별 기여: 아직 없음</p>
         </div>
       </div>
     `;
@@ -66,6 +67,7 @@ Games.rankbattle = {
     const startBtn = root.querySelector("#rank-start");
     const playRow = root.querySelector("#rank-play-row");
     const myEl = root.querySelector("#rank-my");
+    const breakEl = root.querySelector("#rank-break");
     const durWrap = root.querySelector("#rank-duration-toggles");
 
     durWrap.querySelectorAll(".rank-dur-btn").forEach((btn) => {
@@ -91,7 +93,7 @@ Games.rankbattle = {
               <span class="rank-pos">${i + 1}</span>
               <span class="rank-avatar">${p.avatar || "🎮"}</span>
               <span class="rank-name">${p.name || "Player"}</span>
-              <span class="rank-score">${Number(p.score || 0)} PTS</span>
+              <span class="rank-score">${Number(p.score || 0)}점</span>
             </li>`;
           }).join("")
         : `<li class="rank-empty">아직 참가자가 없어요</li>`;
@@ -114,7 +116,9 @@ Games.rankbattle = {
       else if (s.status === "ended") timerEl.textContent = "배틀 종료 · 점수 추가 마감";
       else timerEl.textContent = "대기 중";
 
-      myEl.textContent = `내 배틀 점수 ${s.battleScore || 0} PTS`;
+      myEl.textContent = `내 배틀 점수 ${s.battleScore || 0}점`;
+      const breakText = typeof ctx.battleBreakdownText === "function" ? ctx.battleBreakdownText() : "";
+      breakEl.textContent = breakText ? `게임별 기여: ${breakText}` : "게임별 기여: 아직 없음 (홈에서 게임하면 쌓여요)";
       renderBoard(players);
     };
 
