@@ -18,7 +18,7 @@ window.SB_RANK = (() => {
   let unsubRoom = null;
   let unsubPlayers = null;
   let tickTimer = null;
-  let endingLock = false;
+  let finishing = false;
 
   const session = {
     roomCode: "",
@@ -84,33 +84,58 @@ window.SB_RANK = (() => {
     }));
   };
 
-  const finishBattle = async (code) => {
-    if (endingLock || session.status === "ended") {
-      session.status = "ended";
-      emit({ justEnded: session.resultShownForRound !== session.roundId });
-      return;
-    }
-    endingLock = true;
+  const isTimeUp = () =>
+    session.status === "live" && Number(session.endsAt) > 0 && Date.now() >= Number(session.endsAt);
+
+  const finishBattle = async (code, { forcePopup = false } = {}) => {
+    const roomCode = code || session.roomCode;
+    if (!roomCode) return false;
+
+    const alreadyEnded = session.status === "ended";
     session.status = "ended";
-    try {
-      if (session.isHost) {
-        await roomRef(code).set({ status: "ended", endedAt: Date.now() }, { merge: true });
-      }
-    } catch (_) {}
-    const shouldPopup = session.roundId && session.resultShownForRound !== session.roundId;
-    if (shouldPopup) session.resultShownForRound = session.roundId;
-    emit({ justEnded: shouldPopup });
-    endingLock = false;
+
+    // Firebase에는 누구나 종료 표시 (호스트 탭이 꺼져도 방 종료)
+    if (!alreadyEnded && !finishing) {
+      finishing = true;
+      try {
+        await roomRef(roomCode).set({
+          status: "ended",
+          endedAt: Date.now()
+        }, { merge: true });
+      } catch (_) {}
+      finishing = false;
+    }
+
+    const roundKey = session.roundId || String(session.endsAt || roomCode);
+    const shouldPopup = forcePopup || (roundKey && session.resultShownForRound !== roundKey);
+    if (shouldPopup) {
+      session.resultShownForRound = roundKey;
+      emit({ justEnded: true, status: "ended" });
+      return true;
+    }
+
+    emit({ justEnded: false, status: "ended" });
+    return false;
+  };
+
+  const ensureEnded = () => {
+    if (!session.roomCode) return false;
+    if (session.status === "ended") return false;
+    if (isTimeUp()) {
+      finishBattle(session.roomCode);
+      return true;
+    }
+    return false;
   };
 
   const listen = (code) => {
     stopListen();
-    endingLock = false;
+    finishing = false;
+
     unsubRoom = roomRef(code).onSnapshot((snap) => {
       if (!snap.exists) return;
       const data = snap.data() || {};
       const nextRound = String(data.roundId || "");
-      // 새 라운드 시작 시 로컬 배틀 점수 강제 리셋
       if (nextRound && nextRound !== session.roundId) {
         session.roundId = nextRound;
         session.battleScore = 0;
@@ -118,46 +143,44 @@ window.SB_RANK = (() => {
       }
       session.endsAt = Number(data.endsAt || 0);
       const prevStatus = session.status;
-      let status = data.status || "waiting";
-      if (status === "live" && session.endsAt && Date.now() >= session.endsAt) {
+      const status = data.status || "waiting";
+
+      if (status === "live" && session.endsAt > 0 && Date.now() >= session.endsAt) {
         finishBattle(code);
         return;
       }
+
       session.status = status;
-      if (status === "ended" && prevStatus === "live") {
-        const shouldPopup = session.roundId && session.resultShownForRound !== session.roundId;
-        if (shouldPopup) session.resultShownForRound = session.roundId;
-        emit({ justEnded: shouldPopup });
+      if (status === "ended" && prevStatus !== "ended") {
+        finishBattle(code, { forcePopup: session.resultShownForRound !== (session.roundId || String(session.endsAt || code)) });
         return;
       }
       emit();
-    }, () => {
-      emit();
-    });
+    }, () => emit());
 
     unsubPlayers = playersCol(code).onSnapshot((snap) => {
       session.players = snap.docs.map((d) => ({ id: d.id, ...(d.data() || {}) }));
-      // 내 문서 점수를 로컬과 맞추되, 새 라운드 직후 0 유지
       const me = session.players.find((p) => p.id === session.uid);
       if (me && session.status === "live" && me.roundId === session.roundId) {
         session.battleScore = Number(me.score || 0);
       }
+      // 플레이어 스냅샷만으로 시간이 지났으면 즉시 종료
+      if (isTimeUp()) {
+        finishBattle(code);
+        return;
+      }
       emit();
-    }, () => {
-      emit();
-    });
+    }, () => emit());
 
     tickTimer = setInterval(() => {
-      if (session.status === "live" && session.endsAt && Date.now() >= session.endsAt) {
-        finishBattle(code);
-      } else if (session.status === "live") {
-        emit();
-      }
-    }, 400);
+      if (ensureEnded()) return;
+      if (session.status === "live") emit();
+    }, 250);
   };
 
   const upsertMe = async (patch = {}) => {
     if (!session.roomCode || !session.uid) return;
+    if (session.status === "ended" || isTimeUp()) return;
     const payload = {
       name: patch.name || "Player",
       avatar: patch.avatar || "🎮",
@@ -184,12 +207,15 @@ window.SB_RANK = (() => {
   return {
     session,
     normalizeCode,
+    ensureEnded,
     remainingMs() {
+      ensureEnded();
       if (session.status !== "live" || !session.endsAt) return 0;
       return Math.max(0, session.endsAt - Date.now());
     },
     isActive() {
-      return session.status === "live" && this.remainingMs() > 0;
+      ensureEnded();
+      return session.status === "live" && Number(session.endsAt) > Date.now();
     },
     rankedPlayers() {
       return rankByScore(session.players);
@@ -228,7 +254,9 @@ window.SB_RANK = (() => {
       const snap = await roomRef(roomCode).get();
       if (!snap.exists) throw new Error("방을 찾을 수 없어요. 코드를 확인해 주세요.");
       const data = snap.data() || {};
-      if (data.status === "ended") throw new Error("이미 끝난 배틀이에요. 새 방을 만들어 주세요.");
+      if (data.status === "ended" || (data.status === "live" && Number(data.endsAt) > 0 && Date.now() >= Number(data.endsAt))) {
+        throw new Error("이미 끝난 배틀이에요. 새 방을 만들어 주세요.");
+      }
       session.roomCode = roomCode;
       session.isHost = data.hostId === session.uid;
       session.status = data.status || "waiting";
@@ -236,7 +264,6 @@ window.SB_RANK = (() => {
       session.roundId = String(data.roundId || "");
       session.resultShownForRound = "";
 
-      // 대기 중 참가: 0점 / 진행 중 재입장: 기존 점수 유지
       const mine = await playersCol(roomCode).doc(session.uid).get();
       if (session.status === "live" && mine.exists) {
         const prev = mine.data() || {};
@@ -261,13 +288,13 @@ window.SB_RANK = (() => {
       const roundId = String(Date.now());
       const endsAt = Date.now() + durationSec * 1000;
 
-      // 배틀 시작과 동시에 전원 점수 0으로 리셋
       await resetAllPlayerScores(session.roomCode, roundId);
       await roomRef(session.roomCode).set({
         status: "live",
         endsAt,
         startedAt: Date.now(),
-        roundId
+        roundId,
+        endedAt: null
       }, { merge: true });
 
       session.status = "live";
@@ -275,11 +302,14 @@ window.SB_RANK = (() => {
       session.roundId = roundId;
       session.battleScore = 0;
       session.resultShownForRound = "";
-      endingLock = false;
+      finishing = false;
       emit();
     },
     async addBattlePoints(n, profile = {}) {
-      if (!this.isActive()) return session.battleScore;
+      // 시간 종료면 즉시 마감 + 점수 반영 금지
+      if (ensureEnded() || !this.isActive()) {
+        return session.battleScore;
+      }
       session.battleScore = Math.max(0, session.battleScore + Number(n || 0));
       await upsertMe({
         name: profile.name,
@@ -299,7 +329,7 @@ window.SB_RANK = (() => {
       session.status = "idle";
       session.players = [];
       session.resultShownForRound = "";
-      endingLock = false;
+      finishing = false;
       emit();
     },
     shareUrl(code) {

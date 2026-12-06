@@ -125,6 +125,7 @@
   const syncBattleBanner = () => {
     const banner = document.getElementById("battle-banner");
     if (!banner || !window.SB_RANK) return;
+    if (SB_RANK.session.roomCode) SB_RANK.ensureEnded();
     const active = SB_RANK.isActive();
     banner.hidden = !active;
     if (!active) return;
@@ -139,16 +140,29 @@
   };
 
   const addScore = (n) => {
+    // 랭킹 배틀 시간이 끝났으면 배틀 점수는 절대 추가하지 않음
+    if (window.SB_RANK && SB_RANK.session.roomCode) {
+      SB_RANK.ensureEnded();
+    }
+    const battleLive = window.SB_RANK && SB_RANK.isActive();
+
     state.runScore += n;
     state.totalScore += n;
     runScoreEl.textContent = String(state.runScore);
     totalScoreEl.textContent = String(state.totalScore);
     rememberBest();
     save();
-    if (window.SB_RANK && SB_RANK.isActive()) {
+
+    if (battleLive) {
       SB_RANK.addBattlePoints(n, { name: state.name, avatar: state.avatar })
         .then(() => syncBattleBanner())
         .catch(() => {});
+    } else if (window.SB_RANK && SB_RANK.session.status === "ended" && SB_RANK.session.roomCode) {
+      // 종료 후 게임 중이면 한 번만 안내 (로컬 연습 점수는 유지)
+      if (!state._battleEndToastShown) {
+        state._battleEndToastShown = true;
+        toast("배틀 시간이 끝나 랭킹 점수는 마감됐어요");
+      }
     }
   };
 
@@ -305,20 +319,41 @@
         }).join("")
       : `<li class="rank-empty">참가자 기록이 없어요</li>`;
     modal.hidden = false;
+    // 게임 화면 위에 팝업이 보이도록 맨 앞으로
+    modal.style.display = "grid";
     toast("배틀 종료! 최종 랭킹을 확인하세요");
   };
 
   document.getElementById("rank-result-close")?.addEventListener("click", () => {
     const modal = document.getElementById("rank-result-modal");
-    if (modal) modal.hidden = true;
+    if (modal) {
+      modal.hidden = true;
+      modal.style.display = "";
+    }
   });
 
   document.addEventListener("sb-rank-update", (e) => {
     syncBattleBanner();
+    if (e.detail?.status === "live") state._battleEndToastShown = false;
     if (e.detail?.justEnded) {
+      state._battleEndToastShown = true;
       showRankResultModal(e.detail.players || []);
     }
   });
+
+  // 게임 중이어도 250ms마다 종료 시각을 감시해 팝업을 띄움
+  setInterval(() => {
+    if (!window.SB_RANK || !SB_RANK.session.roomCode) return;
+    if (SB_RANK.session.status === "ended") {
+      syncBattleBanner();
+      return;
+    }
+    if (SB_RANK.ensureEnded()) {
+      syncBattleBanner();
+    } else {
+      syncBattleBanner();
+    }
+  }, 250);
 
   load();
   if (window.SB_BGM) {
