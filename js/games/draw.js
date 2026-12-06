@@ -5,6 +5,15 @@ Games.draw = {
   emoji: "🎨",
 
   mount(root, ctx) {
+    const GALLERY_KEY = "gaming_SB_gallery_v1";
+    const loadGallery = () => {
+      try { return JSON.parse(localStorage.getItem(GALLERY_KEY) || "[]"); }
+      catch (_) { return []; }
+    };
+    const saveGallery = (items) => {
+      localStorage.setItem(GALLERY_KEY, JSON.stringify(items.slice(0, 24)));
+    };
+
     root.innerHTML = `
       <div class="draw-layout">
         <div class="draw-toolbar panel">
@@ -15,11 +24,20 @@ Games.draw = {
           <button class="btn hot" id="tool-fill" type="button">배경색</button>
           <button class="btn ghost" id="btn-undo" type="button">↩ 되돌리기</button>
           <button class="btn danger" id="btn-clear" type="button">전체 지우기</button>
-          <button class="btn" id="btn-save" type="button">💾 저장</button>
+          <button class="btn" id="btn-save" type="button">💾 파일 저장</button>
+          <button class="btn hot" id="btn-stamp" type="button">📒 도감에 넣기</button>
           <button class="btn hot" id="btn-finish" type="button">완성 +점수</button>
+          <button class="btn ghost" id="btn-gallery" type="button">🖼 내 도감</button>
         </div>
         <canvas id="draw-canvas" width="1000" height="700"></canvas>
-        <p class="blocks-tip">마우스·터치로 자유롭게 그려보세요. 뭐든 OK — 낙서, 캐릭터, 맵, 밈까지!</p>
+        <p class="blocks-tip">자유롭게 그린 뒤 <strong>도감에 넣기</strong>를 누르면 나만의 그림 도감에 스탬프처럼 쌓여요!</p>
+        <div class="draw-gallery" id="draw-gallery" hidden>
+          <div class="draw-gallery-head">
+            <h3>나만의 그림 도감</h3>
+            <button type="button" class="btn ghost" id="btn-gallery-close">닫기</button>
+          </div>
+          <div class="draw-gallery-grid" id="draw-gallery-grid"></div>
+        </div>
       </div>
     `;
 
@@ -32,6 +50,8 @@ Games.draw = {
     let drawing = false;
     let last = null;
     const history = [];
+    const galleryPanel = root.querySelector("#draw-gallery");
+    const galleryGrid = root.querySelector("#draw-gallery-grid");
 
     const colorBox = root.querySelector("#draw-colors");
     colors.forEach((hex, i) => {
@@ -104,6 +124,27 @@ Games.draw = {
     canvas.addEventListener("touchmove", move, { passive: false });
     canvas.addEventListener("touchend", end);
 
+    const renderGallery = () => {
+      const items = loadGallery();
+      galleryGrid.innerHTML = items.length
+        ? items.map((it, i) => `
+            <figure class="draw-card">
+              <img src="${it.dataUrl}" alt="도감 그림 ${i + 1}" />
+              <figcaption>${it.title || `작품 ${i + 1}`} · ${it.stamp || "🏅"}</figcaption>
+              <button type="button" class="btn danger btn-xs" data-del="${i}">삭제</button>
+            </figure>`).join("")
+        : `<p class="blocks-tip">아직 도감이 비어 있어요. 그림을 그리고 ‘도감에 넣기’를 눌러보세요!</p>`;
+      galleryGrid.querySelectorAll("[data-del]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const arr = loadGallery();
+          arr.splice(Number(btn.dataset.del), 1);
+          saveGallery(arr);
+          renderGallery();
+          ctx.toast("도감에서 삭제했어요");
+        });
+      });
+    };
+
     root.querySelector("#brush-size").addEventListener("input", (e) => { size = +e.target.value; });
     root.querySelector("#tool-pen").addEventListener("click", () => { tool = "pen"; });
     root.querySelector("#tool-eraser").addEventListener("click", () => { tool = "eraser"; });
@@ -132,12 +173,36 @@ Games.draw = {
       a.download = `gaming_SB_art_${Date.now()}.png`;
       a.href = canvas.toDataURL("image/png");
       a.click();
-      ctx.toast("작품 저장 완료!");
+      ctx.toast("파일로 저장했어요!");
+    });
+    root.querySelector("#btn-stamp").addEventListener("click", () => {
+      const title = prompt("도감에 넣을 작품 이름을 적어주세요", "나의 작품") || "나의 작품";
+      const stamps = ["🏅", "⭐", "🌟", "🎖️", "💎", "🔥"];
+      const items = loadGallery();
+      items.unshift({
+        title: title.slice(0, 20),
+        stamp: stamps[Math.floor(Math.random() * stamps.length)],
+        dataUrl: canvas.toDataURL("image/jpeg", 0.72),
+        at: Date.now()
+      });
+      saveGallery(items);
+      const gained = 40;
+      ctx.addScore(gained);
+      ctx.toast(`📒 도감 스탬프! +${gained}점`);
+      galleryPanel.hidden = false;
+      renderGallery();
     });
     root.querySelector("#btn-finish").addEventListener("click", () => {
       const gained = 50 + Math.floor(Math.random() * 30);
       ctx.addScore(gained);
       ctx.toast(`🎨 멋진 작품! +${gained}점`);
+    });
+    root.querySelector("#btn-gallery").addEventListener("click", () => {
+      galleryPanel.hidden = false;
+      renderGallery();
+    });
+    root.querySelector("#btn-gallery-close").addEventListener("click", () => {
+      galleryPanel.hidden = true;
     });
 
     this._cleanup = () => {

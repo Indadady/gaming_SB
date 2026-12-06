@@ -99,7 +99,7 @@
     document.querySelectorAll("[data-best-for]").forEach((el) => {
       const id = el.getAttribute("data-best-for");
       const best = Number(state.bestScores?.[id] || 0);
-      el.textContent = `최고 ${best} PTS`;
+      el.textContent = `최고 ${best}점`;
     });
   };
 

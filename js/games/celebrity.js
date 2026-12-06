@@ -13,7 +13,7 @@ Games.celebrity = {
     root.innerHTML = `
       <div class="celeb-layout">
         <div class="celeb-meta">
-          <span class="badge" id="celeb-diff">EASY</span>
+          <span class="badge" id="celeb-diff">쉬움</span>
           <span>문제 <strong id="celeb-qnum">1</strong> / ${pool.length}</span>
           <span class="streak">🔥 연속 <span id="celeb-streak">0</span></span>
         </div>
@@ -21,7 +21,7 @@ Games.celebrity = {
         <div class="celeb-input-row">
           <input id="celeb-input" type="text" autocomplete="off" placeholder="이름을 타자로 입력..." />
           <button class="btn" id="celeb-submit" type="button">확인</button>
-          <button class="btn ghost" id="celeb-skip" type="button">스킵</button>
+          <button class="btn ghost" id="celeb-skip" type="button">넘어가기</button>
         </div>
         <p class="blocks-tip" id="celeb-feedback">힌트를 보고 유명인 이름을 맞춰보세요!</p>
       </div>
@@ -41,7 +41,7 @@ Games.celebrity = {
       const item = pool[index];
       hintEl.textContent = item.hint;
       qnum.textContent = String(index + 1);
-      diffEl.textContent = item.difficulty.toUpperCase();
+      diffEl.textContent = item.difficulty === "easy" ? "쉬움" : item.difficulty === "medium" ? "보통" : "도전";
       diffEl.className = "badge" + (item.difficulty === "hard" ? " hard" : "");
       input.value = "";
       input.focus();

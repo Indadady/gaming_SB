@@ -27,7 +27,7 @@ Games.aibattle = {
           </div>
         </div>
         <div class="prompt-box">
-          <small>ROUND <span id="ai-round">1</span> · RANDOM PROMPT</small>
+          <small>라운드 <span id="ai-round">1</span> · 랜덤 제시어</small>
           <h3 id="ai-prompt">...</h3>
         </div>
         <div class="ai-answers" id="ai-answers"></div>
