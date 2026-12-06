@@ -131,7 +131,6 @@ window.SB_ANALYTICS = (() => {
       });
     });
 
-    document.getElementById("btn-tm-analytics")?.addEventListener("click", openPanel);
     document.getElementById("tm-analytics-close")?.addEventListener("click", closePanel);
     document.getElementById("tm-analytics-backdrop")?.addEventListener("click", closePanel);
     document.getElementById("tm-analytics-ga")?.addEventListener("click", () => {

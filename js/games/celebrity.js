@@ -5,13 +5,13 @@ Games.celebrity = {
   emoji: "⌨️",
 
   mount(root, ctx) {
-    const bank = SB_DATA.celebrities || [];
+    const bank = (SB_DATA.celebrities || []).filter((x) => x && x.name && x.hint);
     if (!bank.length) {
       root.innerHTML = `<p class="blocks-tip">유명인 데이터를 불러오지 못했어요. 새로고침 해주세요.</p>`;
       return;
     }
 
-    const SESSION = 100;
+    const SESSION = Math.min(100, bank.length);
     const imgCache = new Map();
     let pool = [];
     let index = 0;
@@ -32,31 +32,10 @@ Games.celebrity = {
 
     const shuffle = (arr) => [...arr].sort(() => Math.random() - 0.5);
 
-    const isLatin = (s) => /[A-Za-z]/.test(s || "");
-    const wikiCandidates = (item) => {
-      const out = [];
-      const push = (title, lang) => {
-        const t = String(title || "").trim();
-        if (!t) return;
-        out.push({ lang, title: t });
-      };
-      if (item.wiki) push(item.wiki, item.wikiLang || "en");
-      // 한글 이름 → 한국어 위키
-      if (/[가-힣]/.test(item.name)) push(item.name, "ko");
-      // 영문 별칭 → 영어 위키
-      (item.aliases || []).forEach((a) => {
-        if (isLatin(a) && a.length >= 2) push(a, "en");
-      });
-      // 그룹 영문 약어 등
-      if (isLatin(item.name)) push(item.name, "en");
-      // dedupe
-      const seen = new Set();
-      return out.filter((x) => {
-        const k = `${x.lang}:${x.title.toLowerCase()}`;
-        if (seen.has(k)) return false;
-        seen.add(k);
-        return true;
-      });
+    const proxy = (src) => {
+      if (!src) return "";
+      if (src.includes("wsrv.nl/")) return src;
+      return `https://wsrv.nl/?url=${encodeURIComponent(src)}&w=900&h=560&fit=cover&output=jpg`;
     };
 
     const fetchWikiThumb = async (lang, title) => {
@@ -64,21 +43,30 @@ Games.celebrity = {
       const res = await fetch(url, { headers: { Accept: "application/json" } });
       if (!res.ok) return "";
       const data = await res.json();
+      if (data?.type === "disambiguation") return "";
       const src = data?.thumbnail?.source || data?.originalimage?.source || "";
-      if (!src) return "";
-      // wsrv proxy for stable CORS/resize
-      return `https://wsrv.nl/?url=${encodeURIComponent(src)}&w=900&h=560&fit=cover&output=jpg`;
+      return proxy(src);
     };
 
     const resolveImage = async (item) => {
       const key = item.name;
       if (imgCache.has(key)) return imgCache.get(key);
+
+      // 1) 사전 검증된 image 우선
       if (item.image) {
         imgCache.set(key, item.image);
         return item.image;
       }
-      const candidates = wikiCandidates(item);
-      for (const c of candidates.slice(0, 4)) {
+
+      // 2) wiki 필드 정확 매칭
+      const tries = [];
+      if (item.wiki) tries.push({ lang: item.wikiLang || "ko", title: item.wiki });
+      if (/[가-힣]/.test(item.name)) tries.push({ lang: "ko", title: item.name });
+      (item.aliases || []).forEach((a) => {
+        if (/[A-Za-z]/.test(a)) tries.push({ lang: "en", title: a });
+      });
+
+      for (const c of tries.slice(0, 4)) {
         try {
           const src = await fetchWikiThumb(c.lang, c.title);
           if (src) {
@@ -95,8 +83,8 @@ Games.celebrity = {
       <div class="celeb-layout">
         <div class="quiz-setup" id="celeb-setup">
           <h3>유명인 타자 준비</h3>
-          <p>한국·세계 유명인 DB <strong>${bank.length}</strong>명 중<br>랜덤 <strong>${SESSION}</strong>명이 나옵니다.<br>사진+힌트를 보고 이름을 타자로 입력해요!</p>
-          <button type="button" class="btn-primary" id="celeb-start">100문제 시작!</button>
+          <p>사진·힌트가 검증된 유명인 <strong>${bank.length}</strong>명 중<br>랜덤 <strong>${SESSION}</strong>문제가 나옵니다.</p>
+          <button type="button" class="btn-primary" id="celeb-start">${SESSION}문제 시작!</button>
         </div>
         <div id="celeb-play" hidden>
           <div class="celeb-meta">
@@ -176,7 +164,7 @@ Games.celebrity = {
       if (!src) {
         loading.hidden = true;
         fallback.hidden = false;
-        fallback.textContent = item.emoji || "📷";
+        fallback.textContent = "📷";
         return;
       }
 
@@ -215,7 +203,6 @@ Games.celebrity = {
       input.focus();
       feedback.textContent = "사진과 힌트를 보고 유명인 이름을 맞춰보세요! (힌트 쓰면 점수 ↓)";
       showImage(item, false);
-      // prefetch next
       if (index + 1 < pool.length) resolveImage(pool[index + 1]);
     };
 
@@ -272,7 +259,6 @@ Games.celebrity = {
       hintUsed = true;
       const first = String(item.name || "").trim().charAt(0);
       hintExtra.textContent = `첫글자 ${first} · 초성 ${cho(item.name)}`;
-      // 도전 난이도는 힌트 시 흐림도 조금 완화
       if (item.difficulty === "hard") {
         img.classList.remove("blur-hard");
         img.classList.add("blur-mid");
@@ -294,7 +280,10 @@ Games.celebrity = {
     });
 
     root.querySelector("#celeb-start").addEventListener("click", () => {
-      pool = shuffle(bank).slice(0, Math.min(SESSION, bank.length));
+      // 사진 있는 항목 우선
+      const withImg = bank.filter((x) => !!x.image);
+      const source = withImg.length >= SESSION ? withImg : bank;
+      pool = shuffle(source).slice(0, Math.min(SESSION, source.length));
       index = 0;
       streak = 0;
       streakEl.textContent = "0";
