@@ -83,9 +83,15 @@
 
     <footer class="site-footer">
       <span>Designed &amp; Coded by Father &amp; Son · Sebastian (Sungbin)</span>
-      <span>BGM · 저작권 프리 EDM (Alan Walker style 생성음원)</span>
+      <span id="ncs-now">🎵 BGM · NoCopyrightSounds (NCS) EDM</span>
+      <span id="ncs-credit" class="ncs-credit">Music provided by NoCopyrightSounds · ncs.io</span>
     </footer>
   </section>
+
+  <!-- NCS YouTube player (mini, 정책상 플레이어 유지) -->
+  <div id="ncs-player-wrap" class="ncs-player-wrap" aria-label="NCS music player">
+    <div id="ncs-player"></div>
+  </div>
 
   <!-- Shared game shell -->
   <section id="screen-game" class="screen">
@@ -106,6 +112,7 @@
   <!-- Toast -->
   <div id="toast" class="toast" hidden></div>
 
+  <script src="https://www.youtube.com/iframe_api"></script>
   <script src="js/data.js"></script>
   <script src="js/landmarks.js"></script>
   <script src="js/bgm.js"></script>

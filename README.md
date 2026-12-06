@@ -18,6 +18,10 @@ Father & Son · Sebastian (Sungbin)의 게임 월드.
 
 ## BGM
 
-Alan Walker 스타일 에너지의 **저작권 프리 생성 EDM**(Web Audio)을 사용합니다.  
-곡: Faded Night Pulse / Spectre Run / Alone Neon / Darkside Drop  
-홈 화면 🔊 버튼으로 ON/OFF, 더블클릭으로 다음 곡.
+**NoCopyrightSounds (NCS)** 공식 EDM 트랙을 YouTube로 스트리밍합니다.  
+홈 화면 🔊 ON/OFF, 더블클릭으로 다음 곡. 하단/푸터에 NCS 크레딧 표시.
+
+예시 트랙: Heroes Tonight, On & On, Spectre, Invincible, Mortals, Blank, Fearless, Royalty  
+
+> NCS 무료 이용은 주로 크리에이터의 영상/스트림 + 크레딧 조건입니다.  
+> 상업용 게임 배포가 필요하면 [ncs.io/licensing](https://ncs.io/licensing)을 확인하세요.
