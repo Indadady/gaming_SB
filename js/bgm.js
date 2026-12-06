@@ -74,12 +74,16 @@ window.SB_BGM = (() => {
 
   const creditEl = () => document.getElementById("ncs-credit");
   const nowEl = () => document.getElementById("ncs-now");
+  const nowDockEl = () => document.getElementById("ncs-now-dock");
 
   const updateCreditUI = () => {
     const t = tracks[track % tracks.length];
+    const label = `${t.artist} — ${t.title}`;
     const now = nowEl();
+    const dock = nowDockEl();
     const credit = creditEl();
-    if (now) now.textContent = `🎵 NCS · ${t.artist} — ${t.title}`;
+    if (now) now.textContent = `🎵 NCS · ${label}`;
+    if (dock) dock.textContent = label;
     if (credit) credit.textContent = t.credit.replace(/\n/g, " · ");
   };
 

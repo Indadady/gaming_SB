@@ -62,12 +62,19 @@
     toastTimer = setTimeout(() => { toastEl.hidden = true; }, 1800);
   };
 
+  const syncMusicButtons = () => {
+    const icon = state.musicOn ? "🔊" : "🔇";
+    btnMusic.textContent = icon;
+    const dockBtn = document.getElementById("btn-music-dock");
+    if (dockBtn) dockBtn.textContent = icon;
+  };
+
   const refreshHome = () => {
     homeAvatar.textContent = state.avatar || "🎮";
     homeName.textContent = state.name || "Player";
     totalScoreEl.textContent = String(state.totalScore);
     runAvatar.textContent = state.avatar || "🎮";
-    btnMusic.textContent = state.musicOn ? "🔊" : "🔇";
+    syncMusicButtons();
   };
 
   const addScore = (n) => {
@@ -84,7 +91,7 @@
     if (!state.musicOn) return;
     SB_BGM.setTrack(state.trackIndex || 0);
     const track = await SB_BGM.start();
-    btnMusic.textContent = "🔊";
+    syncMusicButtons();
     return track;
   };
 
@@ -125,29 +132,38 @@
     showScreen("intro");
   });
 
-  btnMusic.addEventListener("click", async () => {
+  const toggleMusic = async () => {
     state.musicOn = !state.musicOn;
     save();
     if (state.musicOn) {
       const track = await tryPlayMusic();
+      syncMusicButtons();
       toast(`🎵 ${track.title}`);
     } else {
       SB_BGM.stop();
-      btnMusic.textContent = "🔇";
+      syncMusicButtons();
       toast("BGM OFF");
     }
-  });
+  };
 
-  btnMusic.addEventListener("dblclick", async (e) => {
-    e.preventDefault();
+  const playNextTrack = async () => {
     const track = SB_BGM.next();
     state.trackIndex = SB_BGM.getTrackIndex();
     save();
-    if (state.musicOn) {
-      await tryPlayMusic();
-      toast(`⏭ ${track.title}`);
+    if (!state.musicOn) {
+      state.musicOn = true;
+      save();
     }
-  });
+    await tryPlayMusic();
+    syncMusicButtons();
+    toast(`⏭ 다음 노래 · ${track.title}`);
+  };
+
+  btnMusic.addEventListener("click", toggleMusic);
+  document.getElementById("btn-music-dock")?.addEventListener("click", toggleMusic);
+  document.getElementById("btn-music-next")?.addEventListener("click", playNextTrack);
+  document.getElementById("btn-music-next-dock")?.addEventListener("click", playNextTrack);
+  document.getElementById("btn-music-next-game")?.addEventListener("click", playNextTrack);
 
   document.querySelectorAll(".game-card").forEach((card) => {
     card.addEventListener("click", async () => {

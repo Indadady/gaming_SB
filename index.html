@@ -37,7 +37,8 @@
       </div>
       <div class="brand-mini">gaming<span>_SB</span></div>
       <div class="top-actions">
-        <button id="btn-music" class="icon-btn" title="BGM">🔊</button>
+        <button id="btn-music" class="icon-btn" title="BGM 켜기/끄기" aria-label="BGM 켜기/끄기">🔊</button>
+        <button id="btn-music-next" class="icon-btn" title="다음 노래" aria-label="다음 노래">⏭</button>
         <button id="btn-avatar-edit" class="icon-btn" title="캐릭터 변경">🎭</button>
       </div>
     </header>
@@ -88,6 +89,16 @@
     </footer>
   </section>
 
+  <!-- Music controls (전 화면 공통) -->
+  <div class="music-dock" id="music-dock" aria-label="배경음악 컨트롤">
+    <button id="btn-music-dock" class="music-dock-btn" type="button" title="BGM 켜기/끄기">🔊</button>
+    <div class="music-dock-info">
+      <strong>NCS BGM</strong>
+      <span id="ncs-now-dock">다음 노래 버튼을 눌러보세요</span>
+    </div>
+    <button id="btn-music-next-dock" class="music-dock-next" type="button">⏭ 다음 노래</button>
+  </div>
+
   <!-- NCS YouTube player (mini, 정책상 플레이어 유지) -->
   <div id="ncs-player-wrap" class="ncs-player-wrap" aria-label="NCS music player">
     <div id="ncs-player"></div>
@@ -101,9 +112,12 @@
         <span id="game-emoji">🎮</span>
         <h2 id="game-title">Game</h2>
       </div>
-      <div class="game-score-chip">
-        <span id="run-avatar">🎮</span>
-        <span id="run-score">0</span>
+      <div class="top-actions">
+        <button id="btn-music-next-game" class="icon-btn" title="다음 노래" aria-label="다음 노래">⏭</button>
+        <div class="game-score-chip">
+          <span id="run-avatar">🎮</span>
+          <span id="run-score">0</span>
+        </div>
       </div>
     </header>
     <div id="game-root" class="game-root"></div>

@@ -177,6 +177,76 @@ body {
 }
 .icon-btn:hover { background: rgba(56, 189, 248, 0.2); }
 
+.music-dock {
+  position: fixed;
+  left: 12px;
+  bottom: 12px;
+  z-index: 41;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: min(420px, calc(100vw - 150px));
+  padding: 10px 12px;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  background: rgba(4, 18, 48, 0.92);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(10px);
+}
+.music-dock-btn {
+  width: 40px; height: 40px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: rgba(56, 189, 248, 0.15);
+  color: var(--text);
+  font-size: 1.05rem;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.music-dock-info {
+  min-width: 0;
+  flex: 1;
+}
+.music-dock-info strong {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--accent);
+  letter-spacing: 0.04em;
+}
+.music-dock-info span {
+  display: block;
+  font-size: 0.84rem;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.music-dock-next {
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 999px;
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #041029;
+  background: linear-gradient(135deg, #67e8f9, #38bdf8);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.music-dock-next:hover { filter: brightness(1.06); }
+@media (max-width: 640px) {
+  .music-dock {
+    left: 8px;
+    right: 136px;
+    max-width: none;
+    padding: 8px 10px;
+    gap: 8px;
+  }
+  .music-dock-next { padding: 8px 10px; font-size: 0.75rem; }
+  .music-dock-info span { font-size: 0.75rem; }
+}
+
 .home-main { flex: 1; max-width: 1080px; width: 100%; margin: 0 auto; }
 .home-hero { text-align: center; margin: 10px 0 24px; }
 .home-hero h2 {
