@@ -701,6 +701,40 @@ body {
 
 /* Celebrity */
 .celeb-layout { display: grid; gap: 14px; }
+.celeb-photo-wrap {
+  position: relative;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: #03122e;
+  min-height: 200px;
+}
+.celeb-photo-wrap img {
+  width: 100%;
+  height: min(36vh, 320px);
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+  transition: filter 0.25s ease, opacity 0.2s ease;
+  background: #03122e;
+}
+.celeb-photo-wrap img.blur-easy { filter: saturate(1.05) blur(0px); }
+.celeb-photo-wrap img.blur-mid { filter: saturate(1.02) blur(3px); }
+.celeb-photo-wrap img.blur-hard { filter: saturate(0.95) blur(10px) brightness(0.92); }
+.celeb-photo-wrap img.blur-off { filter: saturate(1.08) blur(0px); }
+.celeb-photo-fog {
+  position: absolute; inset: 0;
+  background: linear-gradient(to top, rgba(4,16,40,0.5), transparent 42%);
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+.celeb-photo-fallback {
+  min-height: 200px;
+  display: grid;
+  place-items: center;
+  font-size: 4rem;
+  background: rgba(4, 18, 48, 0.55);
+}
 .celeb-hint {
   font-size: 1.05rem;
   line-height: 1.65;
