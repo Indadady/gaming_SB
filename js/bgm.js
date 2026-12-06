@@ -12,57 +12,221 @@ window.SB_BGM = (() => {
       artist: "Janji feat. Johnning",
       youtubeId: "3nQNiWdeH2Q",
       ncs: "https://ncs.io/ht",
-      credit: "Song: Janji - Heroes Tonight (feat. Johnning) [NCS Release]\nMusic provided by NoCopyrightSounds\nFree Download/Stream: https://ncs.io/ht"
+      credit: "Song: Janji feat. Johnning - Heroes Tonight [NCS Release]
+Music provided by NoCopyrightSounds
+Free Download/Stream: https://ncs.io/ht
+Watch: https://youtu.be/3nQNiWdeH2Q"
     },
     {
       title: "On & On",
       artist: "Cartoon, Jéja feat. Daniel Levi",
       youtubeId: "K4DyBUG242c",
       ncs: "https://ncs.io/on-and-on",
-      credit: "Song: Cartoon, Jéja - On & On (feat. Daniel Levi) [NCS Release]\nMusic provided by NoCopyrightSounds\nFree Download/Stream: https://ncs.io/on-and-on"
+      credit: "Song: Cartoon, Jéja feat. Daniel Levi - On & On [NCS Release]
+Music provided by NoCopyrightSounds
+Free Download/Stream: https://ncs.io/on-and-on
+Watch: https://youtu.be/K4DyBUG242c"
     },
     {
       title: "Invincible",
       artist: "DEAF KEV",
       youtubeId: "J2X5mJ3HDYE",
       ncs: "https://ncs.io/invincible",
-      credit: "Song: DEAF KEV - Invincible [NCS Release]\nMusic provided by NoCopyrightSounds\nFree Download/Stream: https://ncs.io/invincible"
+      credit: "Song: DEAF KEV - Invincible [NCS Release]
+Music provided by NoCopyrightSounds
+Free Download/Stream: https://ncs.io/invincible
+Watch: https://youtu.be/J2X5mJ3HDYE"
     },
     {
       title: "Mortals",
       artist: "Warriyo feat. Laura Brehm",
       youtubeId: "yJg-Y5byMMw",
       ncs: "https://ncs.io/mortals",
-      credit: "Song: Warriyo - Mortals (feat. Laura Brehm) [NCS Release]\nMusic provided by NoCopyrightSounds\nFree Download/Stream: https://ncs.io/mortals"
+      credit: "Song: Warriyo feat. Laura Brehm - Mortals [NCS Release]
+Music provided by NoCopyrightSounds
+Free Download/Stream: https://ncs.io/mortals
+Watch: https://youtu.be/yJg-Y5byMMw"
     },
     {
       title: "Blank",
       artist: "Disfigure",
       youtubeId: "p7ZsBPK656s",
       ncs: "https://ncs.io/blank",
-      credit: "Song: Disfigure - Blank [NCS Release]\nMusic provided by NoCopyrightSounds\nFree Download/Stream: https://ncs.io/blank"
+      credit: "Song: Disfigure - Blank [NCS Release]
+Music provided by NoCopyrightSounds
+Free Download/Stream: https://ncs.io/blank
+Watch: https://youtu.be/p7ZsBPK656s"
     },
     {
       title: "Fearless",
       artist: "Lost Sky",
       youtubeId: "9rujCfYXhQc",
       ncs: "https://ncs.io/fearless",
-      credit: "Song: Lost Sky - Fearless [NCS Release]\nMusic provided by NoCopyrightSounds\nFree Download/Stream: https://ncs.io/fearless"
+      credit: "Song: Lost Sky - Fearless [NCS Release]
+Music provided by NoCopyrightSounds
+Free Download/Stream: https://ncs.io/fearless
+Watch: https://youtu.be/9rujCfYXhQc"
     },
     {
       title: "Royalty",
       artist: "Egzod, Maestro Chives, Neoni",
       youtubeId: "C5fLxtJH2Qs",
       ncs: "https://ncs.io/royalty",
-      credit: "Song: Egzod, Maestro Chives, Neoni - Royalty [NCS Release]\nMusic provided by NoCopyrightSounds\nFree Download/Stream: https://ncs.io/royalty"
+      credit: "Song: Egzod, Maestro Chives, Neoni - Royalty [NCS Release]
+Music provided by NoCopyrightSounds
+Free Download/Stream: https://ncs.io/royalty
+Watch: https://youtu.be/C5fLxtJH2Qs"
     },
     {
       title: "Sky High",
       artist: "Elektronomia",
       youtubeId: "TW9d8vYrVFQ",
       ncs: "https://ncs.io/skyhigh",
-      credit: "Song: Elektronomia - Sky High [NCS Release]\nMusic provided by NoCopyrightSounds\nFree Download/Stream: https://ncs.io/skyhigh"
-    }
+      credit: "Song: Elektronomia - Sky High [NCS Release]
+Music provided by NoCopyrightSounds
+Free Download/Stream: https://ncs.io/skyhigh
+Watch: https://youtu.be/TW9d8vYrVFQ"
+    },
+    {
+      title: "Firefly",
+      artist: "Jim Yosef",
+      youtubeId: "x_OwcYTNbHs",
+      ncs: "https://ncs.io/firefly",
+      credit: "Song: Jim Yosef - Firefly [NCS Release]
+Music provided by NoCopyrightSounds
+Free Download/Stream: https://ncs.io/firefly
+Watch: https://youtu.be/x_OwcYTNbHs"
+    },
+    {
+      title: "Why We Lose",
+      artist: "Cartoon, Jéja feat. Coleman Trapp",
+      youtubeId: "zyXmsVwZqX4",
+      ncs: "https://ncs.io/whywelose",
+      credit: "Song: Cartoon, Jéja feat. Coleman Trapp - Why We Lose [NCS Release]
+Music provided by NoCopyrightSounds
+Free Download/Stream: https://ncs.io/whywelose
+Watch: https://youtu.be/zyXmsVwZqX4"
+    },
+    {
+      title: "Heaven",
+      artist: "Elektronomia",
+      youtubeId: "uDmgZlkOQ5w",
+      ncs: "https://ncs.io/eheaven",
+      credit: "Song: Elektronomia - Heaven [NCS Release]
+Music provided by NoCopyrightSounds
+Free Download/Stream: https://ncs.io/eheaven
+Watch: https://youtu.be/uDmgZlkOQ5w"
+    },
+    {
+      title: "Lost",
+      artist: "Tobu",
+      youtubeId: "G6Tv8eFu7zA",
+      ncs: "https://ncs.io/TLost",
+      credit: "Song: Tobu - Lost [NCS Release]
+Music provided by NoCopyrightSounds
+Free Download/Stream: https://ncs.io/TLost
+Watch: https://youtu.be/G6Tv8eFu7zA"
+    },
+    {
+      title: "Royalty (Remix)",
+      artist: "Egzod & Maestro Chives",
+      youtubeId: "OhX8GC3mm74",
+      ncs: "https://ncs.io/royalty",
+      credit: "Song: Egzod & Maestro Chives - Royalty (Remix) [NCS Release]
+Music provided by NoCopyrightSounds
+Free Download/Stream: https://ncs.io/royalty
+Watch: https://youtu.be/OhX8GC3mm74"
+    },
+    {
+      title: "Vision",
+      artist: "Lost Sky",
+      youtubeId: "7RU1l8GtGOc",
+      ncs: "https://ncs.io/VisionID",
+      credit: "Song: Lost Sky - Vision [NCS Release]
+Music provided by NoCopyrightSounds
+Free Download/Stream: https://ncs.io/VisionID
+Watch: https://youtu.be/7RU1l8GtGOc"
+    },
+    {
+      title: "Need You",
+      artist: "Lost Sky",
+      youtubeId: "ZpsV5SGa5R4",
+      ncs: "https://ncs.io/NeedYou",
+      credit: "Song: Lost Sky - Need You [NCS Release]
+Music provided by NoCopyrightSounds
+Free Download/Stream: https://ncs.io/NeedYou
+Watch: https://youtu.be/ZpsV5SGa5R4"
+    },
+    {
+      title: "H.A.Y",
+      artist: "Clarx",
+      youtubeId: "mj9KRKSvdbk",
+      ncs: "https://ncs.io/HAYID",
+      credit: "Song: Clarx - H.A.Y [NCS Release]
+Music provided by NoCopyrightSounds
+Free Download/Stream: https://ncs.io/HAYID
+Watch: https://youtu.be/mj9KRKSvdbk"
+    },
+    {
+      title: "Shine",
+      artist: "Spektrem",
+      youtubeId: "n4tK7LYFxI0",
+      ncs: "https://ncs.io/shine",
+      credit: "Song: Spektrem - Shine [NCS Release]
+Music provided by NoCopyrightSounds
+Free Download/Stream: https://ncs.io/shine
+Watch: https://youtu.be/n4tK7LYFxI0"
+    },
+    {
+      title: "Limitless",
+      artist: "Elektronomia",
+      youtubeId: "cNcy3J4x62M",
+      ncs: "https://ncs.io/limitless",
+      credit: "Song: Elektronomia - Limitless [NCS Release]
+Music provided by NoCopyrightSounds
+Free Download/Stream: https://ncs.io/limitless
+Watch: https://youtu.be/cNcy3J4x62M"
+    },
+    {
+      title: "Feel Good",
+      artist: "Syn Cole",
+      youtubeId: "q1ULJ92aldE",
+      ncs: "https://ncs.io/feelgood",
+      credit: "Song: Syn Cole - Feel Good [NCS Release]
+Music provided by NoCopyrightSounds
+Free Download/Stream: https://ncs.io/feelgood
+Watch: https://youtu.be/q1ULJ92aldE"
+    },
+    {
+      title: "Destiny",
+      artist: "Jim Yosef, Electro-Light, Anna Yvette, DEAF KEV & Tobu",
+      youtubeId: "-mMmOKHzuWc",
+      ncs: "https://ncs.io/destiny",
+      credit: "Song: Jim Yosef, Electro-Light, Anna Yvette, DEAF KEV & Tobu - Destiny [NCS Release]
+Music provided by NoCopyrightSounds
+Free Download/Stream: https://ncs.io/destiny
+Watch: https://youtu.be/-mMmOKHzuWc"
+    },
+    {
+      title: "Nekozilla",
+      artist: "Different Heaven",
+      youtubeId: "6FNHe3kf8_s",
+      ncs: "https://ncs.io/nekozilla",
+      credit: "Song: Different Heaven - Nekozilla [NCS Release]
+Music provided by NoCopyrightSounds
+Free Download/Stream: https://ncs.io/nekozilla
+Watch: https://youtu.be/6FNHe3kf8_s"
+    },
+    {
+      title: "Symbolism",
+      artist: "Electro-Light",
+      youtubeId: "__CRWE-L45k",
+      ncs: "https://ncs.io/symbolism",
+      credit: "Song: Electro-Light - Symbolism [NCS Release]
+Music provided by NoCopyrightSounds
+Free Download/Stream: https://ncs.io/symbolism
+Watch: https://youtu.be/__CRWE-L45k"
+    },
   ];
 
   let track = 0;

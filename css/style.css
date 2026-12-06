@@ -309,6 +309,15 @@ body {
   font-size: 0.78rem;
   text-align: center;
 }
+.footer-credit {
+  width: 100%;
+  max-width: 920px;
+  margin: 0 auto;
+  font-size: 0.76rem;
+  line-height: 1.5;
+  color: #cfe7ff;
+  font-weight: 600;
+}
 .ncs-credit {
   width: 100%;
   max-width: 920px;
