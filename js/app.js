@@ -12,7 +12,8 @@
       celebrity: 0,
       blocks: 0,
       landmark: 0,
-      aibattle: 0
+      aibattle: 0,
+      flagquiz: 0
     }
   };
 
@@ -71,6 +72,7 @@
         blocks: 0,
         landmark: 0,
         aibattle: 0,
+        flagquiz: 0,
         ...(data.bestScores || {})
       };
     } catch (_) {}
