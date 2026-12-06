@@ -6,12 +6,13 @@ Games.rankbattle = {
   mount(root, ctx) {
     const { state, toast } = ctx;
     let copyTimer = null;
+    let selectedDuration = 300;
 
     root.innerHTML = `
       <div class="rank-wrap">
         <div class="rank-hero">
-          <h3>교실 5분 랭킹 배틀</h3>
-          <p>같은 방 코드로 들어와 제한 시간 동안 점수를 겨뤄보세요.</p>
+          <h3>교실 랭킹 배틀</h3>
+          <p>배틀이 시작되면 점수는 0부터 다시 쌓입니다. 시간이 끝나면 최종 순위 팝업이 열려요.</p>
         </div>
 
         <div class="rank-panel" id="rank-lobby">
@@ -19,14 +20,14 @@ Games.rankbattle = {
             <span>방 코드</span>
             <input id="rank-code" maxlength="6" placeholder="예: SB3K9A" autocomplete="off" />
           </label>
-          <label class="rank-field">
+          <div class="rank-field">
             <span>배틀 시간</span>
-            <select id="rank-duration">
-              <option value="180">3분</option>
-              <option value="300" selected>5분</option>
-              <option value="600">10분</option>
-            </select>
-          </label>
+            <div class="rank-duration-toggles" id="rank-duration-toggles" role="group" aria-label="배틀 시간">
+              <button type="button" class="rank-dur-btn" data-sec="120">2분</button>
+              <button type="button" class="rank-dur-btn active" data-sec="300">5분</button>
+              <button type="button" class="rank-dur-btn" data-sec="600">10분</button>
+            </div>
+          </div>
           <div class="rank-actions">
             <button type="button" class="btn-primary" id="rank-create">방 만들기</button>
             <button type="button" class="btn-ghost" id="rank-join">코드로 참가</button>
@@ -59,19 +60,41 @@ Games.rankbattle = {
     const lobby = root.querySelector("#rank-lobby");
     const room = root.querySelector("#rank-room");
     const codeInput = root.querySelector("#rank-code");
-    const durationEl = root.querySelector("#rank-duration");
     const board = root.querySelector("#rank-board");
     const timerEl = root.querySelector("#rank-timer");
     const codeView = root.querySelector("#rank-code-view");
     const startBtn = root.querySelector("#rank-start");
     const playRow = root.querySelector("#rank-play-row");
     const myEl = root.querySelector("#rank-my");
+    const durWrap = root.querySelector("#rank-duration-toggles");
+
+    durWrap.querySelectorAll(".rank-dur-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        durWrap.querySelectorAll(".rank-dur-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedDuration = Number(btn.dataset.sec) || 300;
+      });
+    });
 
     const fmt = (ms) => {
       const s = Math.ceil(ms / 1000);
       const m = Math.floor(s / 60);
       const r = s % 60;
       return `${m}:${String(r).padStart(2, "0")}`;
+    };
+
+    const renderBoard = (players) => {
+      board.innerHTML = players.length
+        ? players.map((p, i) => {
+            const me = p.id === SB_RANK.session.uid ? " me" : "";
+            return `<li class="rank-row${me}">
+              <span class="rank-pos">${i + 1}</span>
+              <span class="rank-avatar">${p.avatar || "🎮"}</span>
+              <span class="rank-name">${p.name || "Player"}</span>
+              <span class="rank-score">${Number(p.score || 0)} PTS</span>
+            </li>`;
+          }).join("")
+        : `<li class="rank-empty">아직 참가자가 없어요</li>`;
     };
 
     const render = (detail) => {
@@ -86,24 +109,13 @@ Games.rankbattle = {
       startBtn.hidden = !(s.isHost && s.status === "waiting");
       playRow.hidden = s.status !== "live";
 
-      if (s.status === "waiting") timerEl.textContent = "호스트가 시작하기를 기다리는 중";
+      if (s.status === "waiting") timerEl.textContent = "호스트가 시작하기를 기다리는 중 · 시작 시 점수 0으로 리셋";
       else if (s.status === "live") timerEl.textContent = `남은 시간 ${fmt(SB_RANK.remainingMs())}`;
-      else if (s.status === "ended") timerEl.textContent = "배틀 종료 · 최종 순위";
+      else if (s.status === "ended") timerEl.textContent = "배틀 종료 · 점수 추가 마감";
       else timerEl.textContent = "대기 중";
 
       myEl.textContent = `내 배틀 점수 ${s.battleScore || 0} PTS`;
-
-      board.innerHTML = players.length
-        ? players.map((p, i) => {
-            const me = p.id === SB_RANK.session.uid ? " me" : "";
-            return `<li class="rank-row${me}">
-              <span class="rank-pos">${i + 1}</span>
-              <span class="rank-avatar">${p.avatar || "🎮"}</span>
-              <span class="rank-name">${p.name || "Player"}</span>
-              <span class="rank-score">${Number(p.score || 0)} PTS</span>
-            </li>`;
-          }).join("")
-        : `<li class="rank-empty">아직 참가자가 없어요</li>`;
+      renderBoard(players);
     };
 
     const onUpdate = (e) => render(e.detail);
@@ -115,11 +127,11 @@ Games.rankbattle = {
       try {
         const code = await SB_RANK.createRoom({
           ...profile(),
-          durationSec: Number(durationEl.value) || 300
+          durationSec: selectedDuration
         });
         codeInput.value = code;
         toast(`방 생성 · ${code}`);
-        if (typeof gtag === "function") gtag("event", "rank_create", { room: code });
+        if (typeof gtag === "function") gtag("event", "rank_create", { room: code, duration: selectedDuration });
       } catch (err) {
         toast(err.message || "방 생성에 실패했어요.");
       }
@@ -138,7 +150,7 @@ Games.rankbattle = {
     startBtn.addEventListener("click", async () => {
       try {
         await SB_RANK.startBattle();
-        toast("배틀 시작! 게임을 플레이하세요");
+        toast("배틀 시작! 점수는 0부터 다시 쌓여요");
       } catch (err) {
         toast(err.message || "시작에 실패했어요.");
       }
@@ -167,8 +179,7 @@ Games.rankbattle = {
       document.getElementById("btn-back-home")?.click();
     });
 
-    // URL ?room= 자동 참가 지원은 app에서 처리. 여기선 기존 세션 복원 표시
-    if (SB_RANK.session.roomCode) render({ ...SB_RANK.session, players: SB_RANK.session.players });
+    if (SB_RANK.session.roomCode) render({ ...SB_RANK.session, players: SB_RANK.rankedPlayers() });
     else render(SB_RANK.session);
 
     this._cleanup = () => {

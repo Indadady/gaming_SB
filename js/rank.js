@@ -18,6 +18,7 @@ window.SB_RANK = (() => {
   let unsubRoom = null;
   let unsubPlayers = null;
   let tickTimer = null;
+  let endingLock = false;
 
   const session = {
     roomCode: "",
@@ -25,8 +26,10 @@ window.SB_RANK = (() => {
     isHost: false,
     battleScore: 0,
     endsAt: 0,
+    roundId: "",
     status: "idle", // idle | waiting | live | ended
-    players: []
+    players: [],
+    resultShownForRound: ""
   };
 
   const roomRef = (code) =>
@@ -71,19 +74,61 @@ window.SB_RANK = (() => {
   const rankByScore = (list) =>
     [...list].sort((a, b) => (b.score || 0) - (a.score || 0) || String(a.name).localeCompare(String(b.name)));
 
-  const emit = () => {
-    document.dispatchEvent(new CustomEvent("sb-rank-update", { detail: { ...session, players: rankByScore(session.players) } }));
+  const emit = (extra = {}) => {
+    document.dispatchEvent(new CustomEvent("sb-rank-update", {
+      detail: {
+        ...session,
+        players: rankByScore(session.players),
+        ...extra
+      }
+    }));
+  };
+
+  const finishBattle = async (code) => {
+    if (endingLock || session.status === "ended") {
+      session.status = "ended";
+      emit({ justEnded: session.resultShownForRound !== session.roundId });
+      return;
+    }
+    endingLock = true;
+    session.status = "ended";
+    try {
+      if (session.isHost) {
+        await roomRef(code).set({ status: "ended", endedAt: Date.now() }, { merge: true });
+      }
+    } catch (_) {}
+    const shouldPopup = session.roundId && session.resultShownForRound !== session.roundId;
+    if (shouldPopup) session.resultShownForRound = session.roundId;
+    emit({ justEnded: shouldPopup });
+    endingLock = false;
   };
 
   const listen = (code) => {
     stopListen();
+    endingLock = false;
     unsubRoom = roomRef(code).onSnapshot((snap) => {
       if (!snap.exists) return;
       const data = snap.data() || {};
+      const nextRound = String(data.roundId || "");
+      // 새 라운드 시작 시 로컬 배틀 점수 강제 리셋
+      if (nextRound && nextRound !== session.roundId) {
+        session.roundId = nextRound;
+        session.battleScore = 0;
+        session.resultShownForRound = "";
+      }
       session.endsAt = Number(data.endsAt || 0);
-      session.status = data.status || "waiting";
-      if (session.status === "live" && session.endsAt && Date.now() >= session.endsAt) {
-        session.status = "ended";
+      const prevStatus = session.status;
+      let status = data.status || "waiting";
+      if (status === "live" && session.endsAt && Date.now() >= session.endsAt) {
+        finishBattle(code);
+        return;
+      }
+      session.status = status;
+      if (status === "ended" && prevStatus === "live") {
+        const shouldPopup = session.roundId && session.resultShownForRound !== session.roundId;
+        if (shouldPopup) session.resultShownForRound = session.roundId;
+        emit({ justEnded: shouldPopup });
+        return;
       }
       emit();
     }, () => {
@@ -92,6 +137,11 @@ window.SB_RANK = (() => {
 
     unsubPlayers = playersCol(code).onSnapshot((snap) => {
       session.players = snap.docs.map((d) => ({ id: d.id, ...(d.data() || {}) }));
+      // 내 문서 점수를 로컬과 맞추되, 새 라운드 직후 0 유지
+      const me = session.players.find((p) => p.id === session.uid);
+      if (me && session.status === "live" && me.roundId === session.roundId) {
+        session.battleScore = Number(me.score || 0);
+      }
       emit();
     }, () => {
       emit();
@@ -99,16 +149,11 @@ window.SB_RANK = (() => {
 
     tickTimer = setInterval(() => {
       if (session.status === "live" && session.endsAt && Date.now() >= session.endsAt) {
-        session.status = "ended";
-        // host soft-close
-        if (session.isHost) {
-          roomRef(code).set({ status: "ended" }, { merge: true }).catch(() => {});
-        }
-        emit();
+        finishBattle(code);
       } else if (session.status === "live") {
         emit();
       }
-    }, 1000);
+    }, 400);
   };
 
   const upsertMe = async (patch = {}) => {
@@ -117,9 +162,23 @@ window.SB_RANK = (() => {
       name: patch.name || "Player",
       avatar: patch.avatar || "🎮",
       score: Number(patch.score != null ? patch.score : session.battleScore) || 0,
+      roundId: session.roundId || "",
       updatedAt: Date.now()
     };
     await playersCol(session.roomCode).doc(session.uid).set(payload, { merge: true });
+  };
+
+  const resetAllPlayerScores = async (code, roundId) => {
+    const snap = await playersCol(code).get();
+    const batch = firebase.firestore().batch();
+    snap.docs.forEach((d) => {
+      batch.set(d.ref, {
+        score: 0,
+        roundId,
+        updatedAt: Date.now()
+      }, { merge: true });
+    });
+    await batch.commit();
   };
 
   return {
@@ -132,17 +191,22 @@ window.SB_RANK = (() => {
     isActive() {
       return session.status === "live" && this.remainingMs() > 0;
     },
+    rankedPlayers() {
+      return rankByScore(session.players);
+    },
     async createRoom({ name, avatar, durationSec = 300 } = {}) {
       await ensureFirebase();
       const code = makeCode();
       const now = Date.now();
+      const dur = [120, 300, 600].includes(Number(durationSec)) ? Number(durationSec) : 300;
       await roomRef(code).set({
         code,
         createdAt: now,
-        durationSec: Number(durationSec) || 300,
+        durationSec: dur,
         endsAt: 0,
         status: "waiting",
         hostId: session.uid,
+        roundId: "",
         app: "gaming_SB"
       });
       session.roomCode = code;
@@ -150,6 +214,8 @@ window.SB_RANK = (() => {
       session.battleScore = 0;
       session.status = "waiting";
       session.endsAt = 0;
+      session.roundId = "";
+      session.resultShownForRound = "";
       await upsertMe({ name, avatar, score: 0 });
       listen(code);
       emit();
@@ -162,13 +228,24 @@ window.SB_RANK = (() => {
       const snap = await roomRef(roomCode).get();
       if (!snap.exists) throw new Error("방을 찾을 수 없어요. 코드를 확인해 주세요.");
       const data = snap.data() || {};
-      if (data.status === "ended") throw new Error("이미 끝난 배틀이에요.");
+      if (data.status === "ended") throw new Error("이미 끝난 배틀이에요. 새 방을 만들어 주세요.");
       session.roomCode = roomCode;
       session.isHost = data.hostId === session.uid;
-      session.battleScore = 0;
       session.status = data.status || "waiting";
       session.endsAt = Number(data.endsAt || 0);
-      await upsertMe({ name, avatar, score: 0 });
+      session.roundId = String(data.roundId || "");
+      session.resultShownForRound = "";
+
+      // 대기 중 참가: 0점 / 진행 중 재입장: 기존 점수 유지
+      const mine = await playersCol(roomCode).doc(session.uid).get();
+      if (session.status === "live" && mine.exists) {
+        const prev = mine.data() || {};
+        session.battleScore = Number(prev.score || 0);
+        await upsertMe({ name, avatar, score: session.battleScore });
+      } else {
+        session.battleScore = 0;
+        await upsertMe({ name, avatar, score: 0 });
+      }
       listen(roomCode);
       emit();
       return roomCode;
@@ -178,15 +255,27 @@ window.SB_RANK = (() => {
       await ensureFirebase();
       const snap = await roomRef(session.roomCode).get();
       const data = snap.data() || {};
-      const durationSec = Number(data.durationSec || 300);
+      const durationSec = [120, 300, 600].includes(Number(data.durationSec))
+        ? Number(data.durationSec)
+        : 300;
+      const roundId = String(Date.now());
       const endsAt = Date.now() + durationSec * 1000;
+
+      // 배틀 시작과 동시에 전원 점수 0으로 리셋
+      await resetAllPlayerScores(session.roomCode, roundId);
       await roomRef(session.roomCode).set({
         status: "live",
         endsAt,
-        startedAt: Date.now()
+        startedAt: Date.now(),
+        roundId
       }, { merge: true });
+
       session.status = "live";
       session.endsAt = endsAt;
+      session.roundId = roundId;
+      session.battleScore = 0;
+      session.resultShownForRound = "";
+      endingLock = false;
       emit();
     },
     async addBattlePoints(n, profile = {}) {
@@ -206,8 +295,11 @@ window.SB_RANK = (() => {
       session.isHost = false;
       session.battleScore = 0;
       session.endsAt = 0;
+      session.roundId = "";
       session.status = "idle";
       session.players = [];
+      session.resultShownForRound = "";
+      endingLock = false;
       emit();
     },
     shareUrl(code) {

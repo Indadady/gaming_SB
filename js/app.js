@@ -285,8 +285,37 @@
     card?.click();
   });
 
-  document.addEventListener("sb-rank-update", () => {
+  const showRankResultModal = (players) => {
+    const modal = document.getElementById("rank-result-modal");
+    const board = document.getElementById("rank-result-board");
+    if (!modal || !board) return;
+    const list = players || (window.SB_RANK ? SB_RANK.rankedPlayers() : []);
+    board.innerHTML = list.length
+      ? list.map((p, i) => {
+          const me = window.SB_RANK && p.id === SB_RANK.session.uid ? " me" : "";
+          const medal = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : `${i + 1}`;
+          return `<li class="rank-row${me}">
+            <span class="rank-pos">${medal}</span>
+            <span class="rank-avatar">${p.avatar || "🎮"}</span>
+            <span class="rank-name">${p.name || "Player"}</span>
+            <span class="rank-score">${Number(p.score || 0)} PTS</span>
+          </li>`;
+        }).join("")
+      : `<li class="rank-empty">참가자 기록이 없어요</li>`;
+    modal.hidden = false;
+    toast("배틀 종료! 최종 랭킹을 확인하세요");
+  };
+
+  document.getElementById("rank-result-close")?.addEventListener("click", () => {
+    const modal = document.getElementById("rank-result-modal");
+    if (modal) modal.hidden = true;
+  });
+
+  document.addEventListener("sb-rank-update", (e) => {
     syncBattleBanner();
+    if (e.detail?.justEnded) {
+      showRankResultModal(e.detail.players || []);
+    }
   });
 
   load();
