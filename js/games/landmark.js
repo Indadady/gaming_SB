@@ -15,7 +15,7 @@ Games.landmark = {
       <div class="landmark-layout">
         <div class="landmark-progress">
           <span>라운드 <strong id="lm-round">1</strong> / ${pool.length}</span>
-          <span>전체 랜드마크 <strong>${bank.length}</strong>곳 · 6지선다</span>
+          <span>전체 <strong>${bank.length}</strong>곳 · 8지선다</span>
           <span class="badge" id="lm-diff">EASY</span>
         </div>
         <div class="landmark-photo-wrap">
@@ -23,7 +23,7 @@ Games.landmark = {
           <img id="lm-img" alt="세계 유명 랜드마크" referrerpolicy="no-referrer" decoding="async" />
           <div class="landmark-fog"></div>
         </div>
-        <p class="blocks-tip" id="lm-feedback">사진을 보고 랜드마크 이름을 맞춰보세요. 보기가 6개라 더 집중!</p>
+        <p class="blocks-tip" id="lm-feedback">사진을 보고 이름을 맞춰보세요. 보기 8개 · 랜드마크 ${bank.length}곳!</p>
         <div class="landmark-options" id="lm-options"></div>
       </div>
     `;
@@ -36,7 +36,7 @@ Games.landmark = {
     const diffEl = root.querySelector("#lm-diff");
 
     const shuffle = (arr) => [...arr].sort(() => Math.random() - 0.5);
-    const scoreFor = (diff) => (diff === "easy" ? 60 : diff === "medium" ? 90 : 130);
+    const scoreFor = (diff) => (diff === "easy" ? 70 : diff === "medium" ? 100 : 140);
 
     const showLoaded = () => {
       loading.hidden = true;
@@ -58,10 +58,9 @@ Games.landmark = {
             return;
           } catch (_) {}
         }
-        // 최후: 로딩 문구만 숨기고 빈 배경 유지 (정답 노출 방지)
         loading.hidden = true;
         img.style.opacity = "0";
-        feedback.textContent = `힌트 지역: ${item.country} (사진 로딩 지연)`;
+        feedback.textContent = `힌트: ${item.country || "세계 랜드마크"} (사진 로딩 지연)`;
       };
 
       img.onload = onOk;
@@ -70,8 +69,6 @@ Games.landmark = {
       img.alt = "랜드마크 사진";
       img.removeAttribute("src");
       img.src = item.image;
-
-      // 캐시된 이미지는 onload가 안 뜰 수 있음
       if (img.complete && img.naturalWidth > 0) onOk();
     };
 
@@ -82,10 +79,10 @@ Games.landmark = {
       diffEl.textContent = item.difficulty.toUpperCase();
       diffEl.className = "badge" + (item.difficulty === "hard" ? " hard" : "");
       setImage(item);
-      feedback.textContent = `힌트 지역: ${item.country}`;
+      feedback.textContent = `힌트: ${item.country || "세계 랜드마크"}`;
 
-      // 6지선다: 정답 1 + 오답 5
-      const wrong = shuffle(bank.filter((l) => l.name !== item.name)).slice(0, 5).map((l) => l.name);
+      // 8지선다: 정답 1 + 오답 7
+      const wrong = shuffle(bank.filter((l) => l.name !== item.name)).slice(0, 7).map((l) => l.name);
       const choices = shuffle([item.name, ...wrong]);
       optionsEl.innerHTML = "";
       choices.forEach((name) => {
@@ -106,7 +103,7 @@ Games.landmark = {
             correctCount += 1;
             const gained = scoreFor(item.difficulty);
             ctx.addScore(gained);
-            feedback.textContent = `정답! ${item.name} (${item.country}) · +${gained}점`;
+            feedback.textContent = `정답! ${item.name} · +${gained}점`;
             ctx.toast(`🌍 정답! +${gained}`);
           } else {
             btn.classList.add("wrong");
@@ -115,13 +112,13 @@ Games.landmark = {
           setTimeout(() => {
             index += 1;
             if (index >= pool.length) {
-              feedback.textContent = `🏁 완료! ${correctCount}/${pool.length} 맞춤 · 랜드마크 ${bank.length}곳 투어 끝!`;
+              feedback.textContent = `🏁 완료! ${correctCount}/${pool.length} 맞춤 · 랜드마크 ${bank.length}곳!`;
               optionsEl.innerHTML = "";
               loading.hidden = true;
               return;
             }
             render();
-          }, 900);
+          }, 850);
         });
         optionsEl.appendChild(btn);
       });

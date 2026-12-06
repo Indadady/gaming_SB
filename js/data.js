@@ -28,7 +28,7 @@ window.SB_DATA = {
     { name: "류현진", aliases: ["hyunjin ryu", "몬스터"], hint: "MLB 출신 한국 좌완 에이스 ⚾", difficulty: "hard" }
   ],
 
-  // landmarks: js/landmarks.js (100곳, Wikimedia 매칭 이미지)
+  // landmarks: js/landmarks.js (300곳, Wikipedia 매칭 이미지)
 
   aiPrompts: [
     {

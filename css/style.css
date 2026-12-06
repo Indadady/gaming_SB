@@ -406,7 +406,7 @@ body {
 }
 .landmark-options {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 10px;
 }
 .option-btn {
@@ -483,6 +483,7 @@ body {
   .avatar-opt { font-size: 1.35rem; }
   .brand-mini { display: none; }
   .landmark-options { grid-template-columns: repeat(2, 1fr); }
+  .option-btn { font-size: 0.86rem; padding: 12px 10px; }
   .game-root { padding: 12px; min-height: 75vh; }
   .celeb-input-row { flex-direction: column; }
 }
